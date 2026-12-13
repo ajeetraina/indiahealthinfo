@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Understanding hospital bills in India</title>
+  <desc id="desc">An illustrated hospital invoice with a rupee symbol and checklist.</desc>
+  <rect width="1200" height="630" rx="28" fill="#e9f4f1"/>
+  <circle cx="1010" cy="112" r="170" fill="#c6e5df"/>
+  <circle cx="110" cy="560" r="200" fill="#d5ebe6"/>
+  <rect x="220" y="82" width="510" height="470" rx="18" fill="#fff" stroke="#146b64" stroke-width="8"/>
+  <path d="M270 150h245M270 190h370" stroke="#a1c9c3" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="310" cy="270" r="34" fill="#f3c76b"/>
+  <path d="M310 245v50M294 257c8-13 34-9 34 3 0 15-35 9-35 25 0 14 29 18 37 3" fill="none" stroke="#146b64" stroke-width="8" stroke-linecap="round"/>
+  <path d="M380 252h270M380 292h220M380 332h250" stroke="#b5cfcb" stroke-width="14" stroke-linecap="round"/>
+  <path d="m275 410 25 25 50-58M380 405h280M380 445h230" fill="none" stroke="#146b64" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="810" y="230" width="210" height="180" rx="22" fill="#146b64"/>
+  <path d="M865 275h100M865 320h65M865 365h100" stroke="#fff" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="1018" cy="430" r="62" fill="#f3c76b"/>
+  <path d="m987 430 22 22 42-49" fill="none" stroke="#146b64" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
