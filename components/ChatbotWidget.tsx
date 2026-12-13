@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { MessageCircle, X } from "lucide-react";
 
-const CHATBOT_URL = "https://indian-health-info.zapier.app";
+const EMBED_URL = "https://interfaces.zapier.com/embed/chatbot/cmxlx33ij004eyymcbvbv86rp";
 
 export default function ChatbotWidget() {
   const [open, setOpen] = useState(false);
@@ -17,17 +17,23 @@ export default function ChatbotWidget() {
             </button>
           </div>
           <p className="chatbot-note">
-            AI-generated general information, not medical advice. Don&apos;t share personal health details.
+            AI-generated general information, not medical advice. Please don&apos;t share personal health details.
           </p>
-          {/* The iframe loads only after the visitor opens the chat */}
-          <iframe src={CHATBOT_URL} title="IndiaHealthInfo AI assistant" loading="lazy" />
-          <a href={CHATBOT_URL} target="_blank" rel="noopener noreferrer" className="chatbot-fallback">
-            Open in a new tab ↗
-          </a>
+          <iframe
+            src={EMBED_URL}
+            title="IndiaHealthInfo AI assistant"
+            allow="clipboard-write *"
+            loading="lazy"
+          />
         </div>
       )}
-      <button type="button" className="chatbot-fab" onClick={() => setOpen(o => !o)} aria-label="Open AI assistant">
-        <MessageCircle size={20} /> Ask AI
+      <button
+        type="button"
+        className="chatbot-fab"
+        onClick={() => setOpen(o => !o)}
+        aria-label={open ? "Close AI assistant" : "Open AI assistant"}
+      >
+        <MessageCircle size={20} /> {open ? "Close" : "Ask AI"}
       </button>
     </>
   );
