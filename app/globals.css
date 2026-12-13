@@ -66,3 +66,12 @@ body{color:#102a43}
 .mobile-menu nav a:hover{background:#175b99}
 .mobile-menu nav .mobile-contribute{background:#2496ed}
 a:focus-visible,button:focus-visible{outline:3px solid #60b9ff;outline-offset:3px}
+
+
+.chatbot-fab{position:fixed;right:16px;bottom:16px;z-index:900;display:flex;gap:8px;align-items:center;padding:12px 18px;border:0;border-radius:999px;background:#0f6b66;color:#fff;font-weight:600;cursor:pointer;box-shadow:0 8px 24px #0003}
+.chatbot-panel{position:fixed;right:16px;bottom:76px;z-index:900;width:min(390px,calc(100vw - 32px));height:min(600px,calc(100vh - 110px));display:flex;flex-direction:column;background:#fff;border:1px solid #bedad4;border-radius:16px;overflow:hidden;box-shadow:0 10px 45px #1235}
+.chatbot-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#eef7f5;color:#143d43}
+.chatbot-head button{background:none;border:0;cursor:pointer}
+.chatbot-note{margin:0;padding:8px 14px;font-size:12px;color:#456}
+.chatbot-panel iframe{flex:1;width:100%;border:0}
+.chatbot-fallback{padding:8px 14px;font-size:12px;text-align:center}
