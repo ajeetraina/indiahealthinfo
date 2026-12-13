@@ -21,7 +21,7 @@ export default async function Page({params}:{params:Promise<{slug:string}>}){
         <h2>{s.heading}</h2>
         {"body" in s && (Array.isArray(s.body)?(s.body as readonly string[]).map((p,i)=><p key={i}>{p}</p>):<p>{s.body as string}</p>)}
         {"points" in s && <ul>{(s.points as readonly (readonly [string,string])[]).map(([b,t],i)=><li key={i}><strong>{b}</strong> {t}</li>)}</ul>}
-        {"list" in s && <ul>{(s.list as readonly string[]).map((x,i)=><li key={i}>{x}</li>)}</ul>}
+        {"list" in s && ("ordered" in s&&s.ordered?<ol>{(s.list as readonly string[]).map((x,i)=><li key={i}>{x}</li>)}</ol>:<ul>{(s.list as readonly string[]).map((x,i)=><li key={i}>{x}</li>)}</ul>)}
         {"table" in s && <table style={{width:"100%",borderCollapse:"collapse",margin:"8px 0 4px"}}><thead><tr>{(s.table.head as readonly string[]).map(h=><th key={h} style={{textAlign:"left",border:"1px solid #cfdae6",padding:"8px 12px",background:"#eef4fa"}}>{h}</th>)}</tr></thead><tbody>{(s.table.rows as readonly (readonly string[])[]).map((r,i)=><tr key={i}>{r.map((c,j)=><td key={j} style={{border:"1px solid #cfdae6",padding:"8px 12px",verticalAlign:"top"}}>{c}</td>)}</tr>)}</tbody></table>}
         {"after" in s && <p>{s.after as string}</p>}
       </section>)}
