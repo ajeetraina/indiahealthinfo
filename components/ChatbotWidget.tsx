@@ -17,7 +17,7 @@ export default function ChatbotWidget() {
             </button>
           </div>
           <p className="chatbot-note">
-            AI-generated general information, not medical advice. Please don&apos;t share personal health details.
+            AI-generated general information
           </p>
           <iframe
             src={EMBED_URL}
@@ -33,7 +33,7 @@ export default function ChatbotWidget() {
         onClick={() => setOpen(o => !o)}
         aria-label={open ? "Close AI assistant" : "Open AI assistant"}
       >
-        <MessageCircle size={20} /> {open ? "Close" : "Ask AI"}
+        <MessageCircle size={20} /> {open ? "Close" : "IndiaHealthInfo AI Assistant"}
       </button>
     </>
   );
