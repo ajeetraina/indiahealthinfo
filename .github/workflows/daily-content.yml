@@ -4,6 +4,11 @@ on:
     # 02:20 UTC every day. Adjust as needed.
     - cron: '20 2 * * *'
   workflow_dispatch:
+    inputs:
+      backfill_only:
+        description: 'Only add photos to existing guides (do not publish a new guide)'
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -13,16 +18,22 @@ jobs:
   generate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - run: npm install
       - name: Generate today's regional guide
+        if: ${{ !inputs.backfill_only }}
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: gpt-4o
         run: node scripts/generate-daily-content.mjs
+      - name: Backfill photos for guides missing them
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: gpt-4o
+        run: node scripts/generate-daily-content.mjs --backfill-images
       - name: Validate (typecheck + build)
         run: npm run lint && npm run build
       - name: Commit & push to main

@@ -5,16 +5,23 @@
  * Picks the next unused (country x treatment) combination, asks OpenAI to draft
  * an educational guide in the house style, validates it, appends it to
  * content/daily-guides.json, and renders a 1200x630 brand SVG to
- * public/blog/<slug>.svg. The GitHub Actions workflow commits + pushes the
- * result to main, which Cloudflare Pages auto-deploys.
+ * public/blog/<slug>.svg (fallback/brand card). It then generates editorial
+ * photos with the OpenAI Images API (a hero plus up to two in-article images),
+ * saved as public/blog/<slug>-hero.webp, <slug>-1.webp, <slug>-2.webp. The
+ * GitHub Actions workflow commits + pushes the result to main, which
+ * Cloudflare Pages auto-deploys.
  *
  * Usage:
  *   OPENAI_API_KEY=sk-... node scripts/generate-daily-content.mjs
- *   node scripts/generate-daily-content.mjs --mock   # no API call, template content
+ *   node scripts/generate-daily-content.mjs --mock              # no API calls, no photos
+ *   OPENAI_API_KEY=sk-... node scripts/generate-daily-content.mjs --backfill-images
+ *       # add photos to existing daily guides that don't have them yet
  *
  * Env:
- *   OPENAI_API_KEY   required unless --mock
- *   OPENAI_MODEL     default "gpt-4o"
+ *   OPENAI_API_KEY       required unless --mock
+ *   OPENAI_MODEL         default "gpt-4o"
+ *   OPENAI_IMAGE_MODEL   default "gpt-image-1"
+ *   IMAGE_QUALITY        low | medium | high (default "medium")
  */
 import {readFileSync, writeFileSync, existsSync, readdirSync} from "node:fs";
 import {fileURLToPath} from "node:url";
@@ -25,7 +32,11 @@ const DATA_FILE = join(ROOT, "content", "daily-guides.json");
 const LIB_DIR = join(ROOT, "lib");
 const BLOG_DIR = join(ROOT, "public", "blog");
 const MOCK = process.argv.includes("--mock");
+const BACKFILL = process.argv.includes("--backfill-images");
 const MODEL = process.env.OPENAI_MODEL || "gpt-4o";
+const IMAGE_MODEL = process.env.OPENAI_IMAGE_MODEL || "gpt-image-1";
+const IMAGE_QUALITY = process.env.IMAGE_QUALITY || "medium";
+const INLINE_IMAGES = 2;
 
 // --- Region x treatment matrix -------------------------------------------------
 // `sources` on each entry are the only URLs the model may cite; the output is
@@ -159,6 +170,140 @@ ${sourceList}`;
   return JSON.parse(content);
 }
 
+// --- Images --------------------------------------------------------------------
+// Fixed style + safety frame wrapped around every scene the model proposes, so
+// the look stays consistent and nothing graphic, branded or text-bearing ships.
+const IMAGE_STYLE = [
+  "Editorial documentary-style photograph for an independent healthcare information website.",
+  "Realistic, natural light, warm and calm, reassuring, shallow depth of field, 35mm look, uncluttered composition.",
+  "Strictly no text, letters, numbers, signage, logos, brand names or watermarks anywhere in the image.",
+  "No blood, no open wounds, no surgery in progress, no needles or injections, no graphic or distressing medical detail.",
+  "People are ordinary, non-famous adults depicted with dignity; respectful, non-stereotyped portrayal.",
+].join(" ");
+
+async function openAIChat(messages, {temperature = 0.5} = {}) {
+  const key = process.env.OPENAI_API_KEY;
+  if (!key) throw new Error("OPENAI_API_KEY is not set (use --mock to run without it).");
+  const res = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: {"Content-Type": "application/json", Authorization: `Bearer ${key}`},
+    body: JSON.stringify({model: MODEL, temperature, response_format: {type: "json_object"}, messages}),
+  });
+  if (!res.ok) throw new Error(`OpenAI API ${res.status}: ${await res.text()}`);
+  const content = (await res.json()).choices?.[0]?.message?.content;
+  if (!content) throw new Error("OpenAI returned no content.");
+  return JSON.parse(content);
+}
+
+// Ask for scene descriptions + alt text tailored to the finished guide.
+async function briefImages(guide, countryName) {
+  const outline = guide.sections.map((s, i) => `${i}. ${s.heading}: ${s.body}`).join("\n");
+  const raw = await openAIChat([
+    {role: "system", content: "You are a photo editor for IndiaHealthInfo, a neutral, non-promotional information site for international patients considering healthcare travel to India. You commission calm, realistic editorial photographs. Return STRICT JSON only."},
+    {role: "user", content: `Guide title: ${guide.title}
+Audience: patients from ${countryName}
+Sections:
+${outline}
+
+Return JSON:
+{
+  "hero": {"scene": string, "alt": string},
+  "sections": [ {"index": number, "scene": string, "alt": string} ]  (exactly ${INLINE_IMAGES}, for the ${INLINE_IMAGES} sections that benefit most from a picture; distinct indexes from the list above)
+}
+
+"scene": 1-3 sentences describing a realistic photograph: who is in it, where, what they are doing, the mood. Good subjects: a patient and companion talking with a clinician in a bright consultation room, someone reviewing printed medical records or a travel itinerary at home, a calm hospital corridor or recovery room in India, a physiotherapy session, packing for a trip, a video follow-up call after returning home, an Indian city street or airport arrival. Make the hero specific to the treatment. Never depict an operation in progress, blood, needles, a named or branded hospital, readable text, documents with legible writing, or national flags. Do not describe people by skin colour or stereotype; "an international patient", "a middle-aged couple" etc. is fine.
+"alt": concise, literal alt text (<= 125 chars) describing the image for screen readers.`},
+  ], {temperature: 0.7});
+
+  const ok = b => b && isNonEmptyString(b.scene) && isNonEmptyString(b.alt);
+  if (!ok(raw.hero)) throw new Error("Image brief missing hero");
+  const seen = new Set();
+  const sections = (Array.isArray(raw.sections) ? raw.sections : [])
+    .filter(b => ok(b) && Number.isInteger(b.index) && b.index >= 0 && b.index < guide.sections.length && !seen.has(b.index) && seen.add(b.index))
+    .slice(0, INLINE_IMAGES);
+  return {hero: raw.hero, sections};
+}
+
+async function generateImage(scene, outFile, size) {
+  const key = process.env.OPENAI_API_KEY;
+  let lastErr;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch("https://api.openai.com/v1/images/generations", {
+        method: "POST",
+        headers: {"Content-Type": "application/json", Authorization: `Bearer ${key}`},
+        body: JSON.stringify({
+          model: IMAGE_MODEL,
+          prompt: `${IMAGE_STYLE}\n\nScene: ${scene}`,
+          size,
+          quality: IMAGE_QUALITY,
+          output_format: "webp",
+          output_compression: 78,
+          n: 1,
+        }),
+      });
+      if (!res.ok) throw new Error(`Images API ${res.status}: ${(await res.text()).slice(0, 300)}`);
+      const b64 = (await res.json()).data?.[0]?.b64_json;
+      if (!b64) throw new Error("Images API returned no image data");
+      writeFileSync(outFile, Buffer.from(b64, "base64"));
+      return;
+    } catch (err) {
+      lastErr = err;
+      console.warn(`  image attempt ${attempt} failed: ${err.message}`);
+      if (attempt < 3) await new Promise(r => setTimeout(r, 4000 * attempt));
+    }
+  }
+  throw lastErr;
+}
+
+// Mutates `guide`: sets guide.image and sections[i].image for each photo that
+// was generated. Never throws; a guide without photos falls back to its SVG.
+async function addImages(guide, countryName) {
+  let brief;
+  try {
+    brief = await briefImages(guide, countryName);
+  } catch (err) {
+    console.log(`::warning::Image brief failed for ${guide.slug}: ${err.message}`);
+    return 0;
+  }
+  let made = 0;
+  const jobs = [
+    {scene: brief.hero.scene, alt: brief.hero.alt, file: `${guide.slug}-hero.webp`, size: "1536x1024", apply: img => (guide.image = img)},
+    ...brief.sections.map((b, n) => ({
+      scene: b.scene, alt: b.alt, file: `${guide.slug}-${n + 1}.webp`, size: "1536x1024",
+      apply: img => (guide.sections[b.index].image = img),
+    })),
+  ];
+  for (const j of jobs) {
+    try {
+      console.log(`  generating ${j.file} (${IMAGE_MODEL}, ${IMAGE_QUALITY})`);
+      await generateImage(j.scene, join(BLOG_DIR, j.file), j.size);
+      j.apply({src: `/blog/${j.file}`, alt: j.alt.trim()});
+      made++;
+    } catch (err) {
+      console.log(`::warning::Image ${j.file} failed after retries: ${err.message}`);
+    }
+  }
+  return made;
+}
+
+function countryNameForSlug(slug) {
+  const c = COUNTRIES.find(c => slug.endsWith(`-for-${c.slug}-patients`));
+  return c ? c.name : "outside India";
+}
+
+async function backfillImages() {
+  const data = loadData();
+  const todo = data.filter(g => !g.image).slice(0, 3); // cap per run to bound cost
+  if (!todo.length) return console.log("Every daily guide already has photos.");
+  for (const g of todo) {
+    console.log(`Backfilling photos: ${g.slug}`);
+    const made = await addImages(g, countryNameForSlug(g.slug));
+    console.log(`  ${made} image(s) added`);
+  }
+  writeFileSync(DATA_FILE, JSON.stringify(data, null, 2) + "\n");
+}
+
 function draftMock(country, treatment) {
   return {
     title: `${treatment.label} in India: notes for ${country.adj} patients`,
@@ -221,6 +366,7 @@ function validate(raw, allowedSources) {
 
 // --- Main ----------------------------------------------------------------------
 async function main() {
+  if (BACKFILL) return backfillImages();
   const existing = collectExistingSlugs();
 
   // Deterministic rotation: start at today's offset, take the first unused combo.
@@ -260,6 +406,11 @@ async function main() {
     sources: v.sources,
     related: RELATED,
   };
+
+  if (!MOCK) {
+    const made = await addImages(guide, country.name);
+    console.log(`Photos generated: ${made}/${1 + INLINE_IMAGES}`);
+  }
 
   const data = loadData();
   data.push(guide);
