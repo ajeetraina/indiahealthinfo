@@ -20,8 +20,9 @@
  * Env:
  *   OPENAI_API_KEY       required unless --mock
  *   OPENAI_MODEL         default "gpt-4o"
- *   OPENAI_IMAGE_MODEL   default "gpt-image-1"
- *   IMAGE_QUALITY        low | medium | high (default "medium")
+ *   OPENAI_IMAGE_MODEL   optional; by default the best image model the key can
+ *                        access is chosen (newest gpt-image-*, else dall-e-3)
+ *   IMAGE_QUALITY        low | medium | high (default "medium"; gpt-image only)
  */
 import {readFileSync, writeFileSync, existsSync, readdirSync} from "node:fs";
 import {fileURLToPath} from "node:url";
@@ -34,7 +35,7 @@ const BLOG_DIR = join(ROOT, "public", "blog");
 const MOCK = process.argv.includes("--mock");
 const BACKFILL = process.argv.includes("--backfill-images");
 const MODEL = process.env.OPENAI_MODEL || "gpt-4o";
-const IMAGE_MODEL = process.env.OPENAI_IMAGE_MODEL || "gpt-image-1";
+let IMAGE_MODEL = process.env.OPENAI_IMAGE_MODEL || "";
 const IMAGE_QUALITY = process.env.IMAGE_QUALITY || "medium";
 const INLINE_IMAGES = 2;
 
@@ -224,32 +225,72 @@ Return JSON:
   return {hero: raw.hero, sections};
 }
 
-async function generateImage(scene, outFile, size) {
+// Pick the best image model this API key can actually use.
+async function resolveImageModel() {
+  if (IMAGE_MODEL) return IMAGE_MODEL;
+  const res = await fetch("https://api.openai.com/v1/models", {
+    headers: {Authorization: `Bearer ${process.env.OPENAI_API_KEY}`},
+  });
+  if (!res.ok) throw new Error(`Models API ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const ids = ((await res.json()).data || []).map(m => m.id);
+  const imageIds = ids.filter(id => /^(gpt-image|dall-e)/.test(id));
+  console.log(`  image models available to this key: ${imageIds.join(", ") || "(none)"}`);
+  const ver = id => (id.match(/gpt-image-(\d+(?:\.\d+)?)/) || [, "0"])[1];
+  const gpt = imageIds
+    .filter(id => /^gpt-image-\d+(\.\d+)?$/.test(id)) // full models, not -mini or dated snapshots
+    .sort((a, b) => parseFloat(ver(b)) - parseFloat(ver(a)));
+  const pick = gpt[0] || (imageIds.includes("dall-e-3") ? "dall-e-3" : imageIds.find(id => id.startsWith("gpt-image")));
+  if (!pick) throw new Error("No image generation model is available to this OpenAI key");
+  IMAGE_MODEL = pick;
+  return pick;
+}
+
+let sharpMod;
+async function toWebp(buf) {
+  if (sharpMod === undefined) {
+    try { sharpMod = (await import("sharp")).default; } catch { sharpMod = null; }
+  }
+  if (!sharpMod) return null;
+  return sharpMod(buf).resize({width: 1536, withoutEnlargement: true}).webp({quality: 78}).toBuffer();
+}
+
+// Writes <outBase>.webp (or .png if it can't be converted); returns the file name.
+async function generateImage(scene, outBase) {
   const key = process.env.OPENAI_API_KEY;
+  const model = await resolveImageModel();
+  const dalle = model.startsWith("dall-e");
+  const body = dalle
+    ? {model, prompt: `${IMAGE_STYLE}\n\nScene: ${scene}`, size: "1792x1024", quality: "standard", style: "natural", response_format: "b64_json", n: 1}
+    : {model, prompt: `${IMAGE_STYLE}\n\nScene: ${scene}`, size: "1536x1024", quality: IMAGE_QUALITY, output_format: "webp", output_compression: 78, n: 1};
   let lastErr;
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       const res = await fetch("https://api.openai.com/v1/images/generations", {
         method: "POST",
         headers: {"Content-Type": "application/json", Authorization: `Bearer ${key}`},
-        body: JSON.stringify({
-          model: IMAGE_MODEL,
-          prompt: `${IMAGE_STYLE}\n\nScene: ${scene}`,
-          size,
-          quality: IMAGE_QUALITY,
-          output_format: "webp",
-          output_compression: 78,
-          n: 1,
-        }),
+        body: JSON.stringify(body),
       });
-      if (!res.ok) throw new Error(`Images API ${res.status}: ${(await res.text()).slice(0, 300)}`);
+      if (!res.ok) {
+        const err = new Error(`Images API ${res.status}: ${(await res.text()).slice(0, 300)}`);
+        // 4xx other than rate limiting won't succeed on retry.
+        if (res.status >= 400 && res.status < 500 && res.status !== 429) { err.fatal = true; }
+        throw err;
+      }
       const b64 = (await res.json()).data?.[0]?.b64_json;
       if (!b64) throw new Error("Images API returned no image data");
-      writeFileSync(outFile, Buffer.from(b64, "base64"));
-      return;
+      let buf = Buffer.from(b64, "base64");
+      let ext = dalle ? "png" : "webp";
+      if (dalle) {
+        const webp = await toWebp(buf);
+        if (webp) { buf = webp; ext = "webp"; }
+      }
+      const file = `${outBase}.${ext}`;
+      writeFileSync(join(BLOG_DIR, file), buf);
+      return file;
     } catch (err) {
       lastErr = err;
       console.warn(`  image attempt ${attempt} failed: ${err.message}`);
+      if (err.fatal) break;
       if (attempt < 3) await new Promise(r => setTimeout(r, 4000 * attempt));
     }
   }
@@ -268,20 +309,21 @@ async function addImages(guide, countryName) {
   }
   let made = 0;
   const jobs = [
-    {scene: brief.hero.scene, alt: brief.hero.alt, file: `${guide.slug}-hero.webp`, size: "1536x1024", apply: img => (guide.image = img)},
+    {scene: brief.hero.scene, alt: brief.hero.alt, base: `${guide.slug}-hero`, apply: img => (guide.image = img)},
     ...brief.sections.map((b, n) => ({
-      scene: b.scene, alt: b.alt, file: `${guide.slug}-${n + 1}.webp`, size: "1536x1024",
+      scene: b.scene, alt: b.alt, base: `${guide.slug}-${n + 1}`,
       apply: img => (guide.sections[b.index].image = img),
     })),
   ];
   for (const j of jobs) {
     try {
-      console.log(`  generating ${j.file} (${IMAGE_MODEL}, ${IMAGE_QUALITY})`);
-      await generateImage(j.scene, join(BLOG_DIR, j.file), j.size);
-      j.apply({src: `/blog/${j.file}`, alt: j.alt.trim()});
+      const file = await generateImage(j.scene, j.base);
+      console.log(`  generated ${file} (${IMAGE_MODEL})`);
+      j.apply({src: `/blog/${file}`, alt: j.alt.trim()});
       made++;
     } catch (err) {
-      console.log(`::warning::Image ${j.file} failed after retries: ${err.message}`);
+      console.log(`::warning::Image ${j.base} failed: ${err.message}`);
+      if (err.fatal || /image generation model/.test(err.message)) break; // same error would repeat for the rest
     }
   }
   return made;
