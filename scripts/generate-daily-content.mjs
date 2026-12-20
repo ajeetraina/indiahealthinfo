@@ -1,0 +1,276 @@
+#!/usr/bin/env node
+/**
+ * Daily regional-content pipeline for indiahealthinfo.
+ *
+ * Picks the next unused (country x treatment) combination, asks OpenAI to draft
+ * an educational guide in the house style, validates it, appends it to
+ * content/daily-guides.json, and renders a 1200x630 brand SVG to
+ * public/blog/<slug>.svg. The GitHub Actions workflow commits + pushes the
+ * result to main, which Cloudflare Pages auto-deploys.
+ *
+ * Usage:
+ *   OPENAI_API_KEY=sk-... node scripts/generate-daily-content.mjs
+ *   node scripts/generate-daily-content.mjs --mock   # no API call, template content
+ *
+ * Env:
+ *   OPENAI_API_KEY   required unless --mock
+ *   OPENAI_MODEL     default "gpt-4o"
+ */
+import {readFileSync, writeFileSync, existsSync, readdirSync} from "node:fs";
+import {fileURLToPath} from "node:url";
+import {dirname, join} from "node:path";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const DATA_FILE = join(ROOT, "content", "daily-guides.json");
+const LIB_DIR = join(ROOT, "lib");
+const BLOG_DIR = join(ROOT, "public", "blog");
+const MOCK = process.argv.includes("--mock");
+const MODEL = process.env.OPENAI_MODEL || "gpt-4o";
+
+// --- Region x treatment matrix -------------------------------------------------
+// `sources` on each entry are the only URLs the model may cite; the output is
+// filtered against this allowlist so no invented links can reach production.
+const CORE_SOURCES = [
+  ["Indian Visa Online — official portal", "https://indianvisaonline.gov.in/"],
+  ["Indian Visa Online — e-Visa information", "https://indianvisaonline.gov.in/evisa/tvoa.html"],
+  ["National Accreditation Board for Hospitals & Healthcare Providers (NABH)", "https://nabh.co/"],
+  ["CDC — Medical Tourism", "https://wwwnc.cdc.gov/travel/page/medical-tourism"],
+  ["CDC — Travelers' Health: India", "https://wwwnc.cdc.gov/travel/destinations/traveler/none/india"],
+  ["World Health Organization", "https://www.who.int/"],
+];
+
+const COUNTRIES = [
+  {slug: "uk", name: "the United Kingdom", adj: "UK", sources: [
+    ["UK Government — Foreign travel advice: India", "https://www.gov.uk/foreign-travel-advice/india"],
+  ]},
+  {slug: "usa", name: "the United States", adj: "US", sources: [
+    ["U.S. Department of State — India travel information", "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/India.html"],
+    ["Medicare.gov — Travel outside the U.S.", "https://www.medicare.gov/coverage/travel-outside-the-u.s."],
+  ]},
+  {slug: "canada", name: "Canada", adj: "Canadian", sources: [
+    ["Government of Canada — Travel advice: India", "https://travel.gc.ca/destinations/india"],
+  ]},
+  {slug: "bangladesh", name: "Bangladesh", adj: "Bangladeshi", sources: []},
+  {slug: "nepal", name: "Nepal", adj: "Nepali", sources: []},
+  {slug: "nigeria", name: "Nigeria", adj: "Nigerian", sources: []},
+];
+
+const TREATMENTS = [
+  {slug: "cardiac-care", label: "Cardiac care"},
+  {slug: "orthopaedic-care", label: "Orthopaedic care"},
+  {slug: "cancer-care", label: "Cancer care"},
+  {slug: "fertility-care", label: "Fertility care"},
+  {slug: "dental-care", label: "Dental care"},
+  {slug: "eye-care", label: "Eye care"},
+  {slug: "cosmetic-surgery", label: "Cosmetic surgery"},
+  {slug: "neurosurgery", label: "Neurosurgery and spine care"},
+  {slug: "organ-transplant", label: "Organ transplant care"},
+  {slug: "bariatric-surgery", label: "Bariatric (weight-loss) surgery"},
+  {slug: "hair-transplant", label: "Hair transplant"},
+  {slug: "knee-replacement", label: "Knee replacement surgery"},
+];
+
+// Related guides that always exist in the library.
+const RELATED = ["medical-travel-checklist", "choosing-hospital-india", "treatment-cost-estimate-india"];
+
+// --- Helpers -------------------------------------------------------------------
+function todayISO() {
+  // Workflows set no clock override; use real UTC date. Local --mock runs too.
+  return new Date().toISOString().slice(0, 10);
+}
+
+function dayNumber() {
+  return Math.floor(Date.now() / 86_400_000);
+}
+
+function collectExistingSlugs() {
+  const slugs = new Set();
+  for (const f of readdirSync(LIB_DIR)) {
+    if (!f.endsWith(".ts")) continue;
+    const txt = readFileSync(join(LIB_DIR, f), "utf8");
+    for (const m of txt.matchAll(/slug:"([^"]+)"/g)) slugs.add(m[1]);
+  }
+  for (const g of loadData()) slugs.add(g.slug);
+  return slugs;
+}
+
+function loadData() {
+  if (!existsSync(DATA_FILE)) return [];
+  const txt = readFileSync(DATA_FILE, "utf8").trim();
+  return txt ? JSON.parse(txt) : [];
+}
+
+function xmlEscape(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function buildSvg(treatmentLabel, countryAdj) {
+  const headline = xmlEscape(treatmentLabel.toUpperCase());
+  const subtitle = xmlEscape(`For ${countryAdj} patients`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#082e57"/><stop offset="1" stop-color="#447e9e"/></linearGradient></defs><rect width="1200" height="630" fill="url(#bg)"/><circle cx="980" cy="70" r="275" fill="#fff" opacity=".055"/><circle cx="1010" cy="520" r="255" fill="#fff" opacity=".055"/><path d="M0 530q270-100 550 0t650-25v125H0" fill="#fff" opacity=".07"/><text x="80" y="125" fill="#a8dcef" font-size="24" font-weight="700" font-family="Arial,sans-serif" letter-spacing="4">INDIAHEALTHINFO</text><rect x="80" y="168" width="66" height="6" rx="3" fill="#f0ad76"/><text x="80" y="285" fill="#fff" font-size="46" font-weight="700" font-family="Arial,sans-serif">${headline}</text><text x="80" y="342" fill="#d3e8f3" font-size="29" font-family="Arial,sans-serif">${subtitle}</text><text x="80" y="540" fill="#c3e0ee" font-size="21" font-family="Arial,sans-serif">Independent healthcare travel information</text><circle cx='845' cy='345' r='162' fill='#fff' opacity='.95'/><path d='M753 358h53l27-62 37 116 27-54h57' stroke='#168e8c' stroke-width='15' fill='none' stroke-linejoin='round' stroke-linecap='round'/><path d='M802 230q43-32 86 0' stroke='#f0ad76' stroke-width='13' fill='none' stroke-linecap='round'/></svg>`;
+}
+
+// --- OpenAI --------------------------------------------------------------------
+async function draftWithOpenAI(country, treatment, allowedSources) {
+  const key = process.env.OPENAI_API_KEY;
+  if (!key) throw new Error("OPENAI_API_KEY is not set (use --mock to run without it).");
+
+  const system = [
+    "You are an editor for IndiaHealthInfo, an independent, non-promotional information service for international patients considering healthcare travel to India.",
+    "House style: careful, neutral, educational. Never guarantee outcomes, quote prices, name specific hospitals/doctors, or claim India is 'better' or 'cheaper'. Always frame medical, visa and insurance matters as things the reader must verify with qualified professionals and official sources. Use British-neutral English. No marketing language, no emojis.",
+    "You must return STRICT JSON only, matching the requested schema. Do not invent citations: use ONLY the provided sources, copied verbatim.",
+  ].join(" ");
+
+  const sourceList = allowedSources.map(([n, u], i) => `${i + 1}. ${n} — ${u}`).join("\n");
+  const user = `Write an educational guide titled around "${treatment.label} in India for ${country.name}".
+
+Return JSON with exactly these keys:
+{
+  "title": string (<= 70 chars, specific, no clickbait),
+  "summary": string (one sentence, <= 160 chars),
+  "lead": [string, string]  (two short intro paragraphs),
+  "sections": [ {"heading": string, "body": string} ]  (4 to 5 sections; each body 2-4 sentences),
+  "faqs": [ [question, answer] ]  (3 to 4 pairs),
+  "sourceIndexes": [number]  (indexes from the allowed-sources list below that you actually relied on; 3 to 5 of them)
+}
+
+Cover, in a way specific to ${country.adj} patients: deciding with a home clinician first, verifying the Indian provider/accreditation, visa and documentation to confirm via official sources, costs/insurance questions, and recovery/follow-up after returning to ${country.name}. Make the ${country.adj}-specific angle concrete (e.g. where that country's patients typically verify travel, insurance or follow-up), without inventing facts.
+
+Allowed sources (cite only these, by index):
+${sourceList}`;
+
+  const res = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: {"Content-Type": "application/json", Authorization: `Bearer ${key}`},
+    body: JSON.stringify({
+      model: MODEL,
+      temperature: 0.5,
+      response_format: {type: "json_object"},
+      messages: [
+        {role: "system", content: system},
+        {role: "user", content: user},
+      ],
+    }),
+  });
+  if (!res.ok) throw new Error(`OpenAI API ${res.status}: ${await res.text()}`);
+  const json = await res.json();
+  const content = json.choices?.[0]?.message?.content;
+  if (!content) throw new Error("OpenAI returned no content.");
+  return JSON.parse(content);
+}
+
+function draftMock(country, treatment) {
+  return {
+    title: `${treatment.label} in India: notes for ${country.adj} patients`,
+    summary: `Questions ${country.adj} patients can work through before arranging ${treatment.label.toLowerCase()} in India.`,
+    lead: [
+      `This educational overview outlines the practical questions ${country.adj} patients often research before considering ${treatment.label.toLowerCase()} in India. It is not medical, legal or immigration advice.`,
+      `Confirm every time-sensitive detail with a qualified professional and the relevant official source before making a decision.`,
+    ],
+    sections: [
+      {heading: "Start with your own clinician", body: `Discuss the diagnosis and whether travelling from ${country.name} for ${treatment.label.toLowerCase()} is appropriate, and which records the receiving team will need.`},
+      {heading: "Verify the hospital and clinician", body: "Check the facility's accreditation and the treating clinician's credentials independently, and request a written treatment plan."},
+      {heading: "Confirm visa and documentation", body: "Use official Indian government sources to confirm the visa route and documents required for your nationality before booking travel."},
+      {heading: "Plan costs, insurance and recovery", body: `Ask for an itemised written estimate, confirm in writing what your insurer covers, and arrange follow-up care for your return to ${country.name}.`},
+    ],
+    faqs: [
+      ["Is treatment abroad covered by my insurance?", "Coverage for planned treatment abroad depends on your specific policy. Ask your insurer in writing before arranging care."],
+      ["When is it safe to travel home after treatment?", "There is no single timeline. Get individual guidance from the treating team before booking a return journey."],
+    ],
+    sourceIndexes: [0, 2, 4],
+  };
+}
+
+function isNonEmptyString(x) {
+  return typeof x === "string" && x.trim().length > 0;
+}
+
+function validate(raw, allowedSources) {
+  if (!isNonEmptyString(raw.title)) throw new Error("Invalid title");
+  if (!isNonEmptyString(raw.summary)) throw new Error("Invalid summary");
+  if (!Array.isArray(raw.sections) || raw.sections.length < 3)
+    throw new Error("Need at least 3 sections");
+  const sections = raw.sections
+    .filter(s => s && isNonEmptyString(s.heading) && isNonEmptyString(s.body))
+    .map(s => ({heading: s.heading.trim(), body: s.body.trim()}));
+  if (sections.length < 3) throw new Error("Too few valid sections after filtering");
+
+  const lead = Array.isArray(raw.lead) ? raw.lead.filter(isNonEmptyString).map(s => s.trim()) : [];
+
+  const faqs = Array.isArray(raw.faqs)
+    ? raw.faqs
+        .filter(p => Array.isArray(p) && isNonEmptyString(p[0]) && isNonEmptyString(p[1]))
+        .map(p => [p[0].trim(), p[1].trim()])
+    : [];
+
+  // Resolve cited sources strictly from the allowlist.
+  let sources = [];
+  if (Array.isArray(raw.sourceIndexes)) {
+    sources = raw.sourceIndexes
+      .map(i => allowedSources[i])
+      .filter(Boolean);
+  }
+  // Always guarantee at least the core official references.
+  if (sources.length < 3) sources = allowedSources.slice(0, 4);
+  // Dedupe by URL.
+  const seen = new Set();
+  sources = sources.filter(([, u]) => (seen.has(u) ? false : seen.add(u)));
+
+  return {title: raw.title.trim(), summary: raw.summary.trim(), lead, sections, faqs, sources};
+}
+
+// --- Main ----------------------------------------------------------------------
+async function main() {
+  const existing = collectExistingSlugs();
+
+  // Deterministic rotation: start at today's offset, take the first unused combo.
+  const combos = [];
+  for (const c of COUNTRIES) for (const t of TREATMENTS) combos.push({c, t});
+  const start = dayNumber() % combos.length;
+  let chosen = null;
+  for (let i = 0; i < combos.length; i++) {
+    const {c, t} = combos[(start + i) % combos.length];
+    const slug = `${t.slug}-in-india-for-${c.slug}-patients`;
+    if (!existing.has(slug)) {
+      chosen = {country: c, treatment: t, slug};
+      break;
+    }
+  }
+  if (!chosen) {
+    console.log("All region x treatment combinations already published. Nothing to generate today.");
+    return;
+  }
+
+  const {country, treatment, slug} = chosen;
+  const allowedSources = [...CORE_SOURCES, ...country.sources];
+  console.log(`Generating: ${slug}  (${MOCK ? "mock" : MODEL})`);
+
+  const raw = MOCK ? draftMock(country, treatment) : await draftWithOpenAI(country, treatment, allowedSources);
+  const v = validate(raw, allowedSources);
+
+  const guide = {
+    slug,
+    title: v.title,
+    category: "Treatments",
+    summary: v.summary,
+    date: todayISO(),
+    lead: v.lead,
+    sections: v.sections,
+    faqs: v.faqs,
+    sources: v.sources,
+    related: RELATED,
+  };
+
+  const data = loadData();
+  data.push(guide);
+  writeFileSync(DATA_FILE, JSON.stringify(data, null, 2) + "\n");
+  writeFileSync(join(BLOG_DIR, `${slug}.svg`), buildSvg(treatment.label, country.adj));
+
+  console.log(`Added guide "${guide.title}" and public/blog/${slug}.svg`);
+  console.log(`Total daily guides: ${data.length}`);
+}
+
+main().catch(err => {
+  console.error("Daily content generation failed:", err.message);
+  process.exit(1);
+});

@@ -1,0 +1,38 @@
+name: Daily regional content
+on:
+  schedule:
+    # 02:20 UTC every day. Adjust as needed.
+    - cron: '20 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: daily-content
+  cancel-in-progress: false
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - name: Generate today's regional guide
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: gpt-4o
+        run: node scripts/generate-daily-content.mjs
+      - name: Validate (typecheck + build)
+        run: npm run lint && npm run build
+      - name: Commit & push to main
+        run: |
+          if [ -z "$(git status --porcelain content/daily-guides.json public/blog)" ]; then
+            echo "No new content generated; nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/daily-guides.json public/blog
+          git commit -m "Add daily regional guide ($(date -u +%Y-%m-%d))"
+          git push
