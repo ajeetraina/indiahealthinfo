@@ -15,7 +15,8 @@
  *   OPENAI_API_KEY=sk-... node scripts/generate-daily-content.mjs
  *   node scripts/generate-daily-content.mjs --mock              # no API calls, no photos
  *   OPENAI_API_KEY=sk-... node scripts/generate-daily-content.mjs --backfill-images
- *       # add photos to existing daily guides that don't have them yet
+ *       # add photos to existing guides (daily + hand-written) that don't have them yet;
+ *       # BACKFILL_LIMIT (default 3) caps how many guides are processed per run
  *
  * Env:
  *   OPENAI_API_KEY       required unless --mock
@@ -24,12 +25,17 @@
  *                        access is chosen (newest gpt-image-*, else dall-e-3)
  *   IMAGE_QUALITY        low | medium | high (default "medium"; gpt-image only)
  */
-import {readFileSync, writeFileSync, existsSync, readdirSync} from "node:fs";
+import {readFileSync, writeFileSync, existsSync, readdirSync, mkdtempSync, rmSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {pathToFileURL} from "node:url";
 import {fileURLToPath} from "node:url";
 import {dirname, join} from "node:path";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DATA_FILE = join(ROOT, "content", "daily-guides.json");
+// Photos for the hand-written guides in lib/*.ts, keyed by slug:
+// {"<slug>": {"image": {src, alt}, "sections": {"<section index>": {src, alt}}}}
+const LIBRARY_IMAGES_FILE = join(ROOT, "content", "guide-images.json");
 const LIB_DIR = join(ROOT, "lib");
 const BLOG_DIR = join(ROOT, "public", "blog");
 const MOCK = process.argv.includes("--mock");
@@ -197,12 +203,24 @@ async function openAIChat(messages, {temperature = 0.5} = {}) {
 }
 
 // Ask for scene descriptions + alt text tailored to the finished guide.
-async function briefImages(guide, countryName) {
-  const outline = guide.sections.map((s, i) => `${i}. ${s.heading}: ${s.body}`).join("\n");
+// Flatten any section shape used in lib/*.ts (body string/array, points, list, table, after).
+function sectionText(s) {
+  const parts = [];
+  if (Array.isArray(s.body)) parts.push(...s.body); else if (s.body) parts.push(s.body);
+  if (Array.isArray(s.points)) parts.push(...s.points.map(p => p.join(" ")));
+  if (Array.isArray(s.list)) parts.push(...s.list);
+  if (s.table?.rows) parts.push(...s.table.rows.map(r => r.join(" / ")));
+  if (s.after) parts.push(s.after);
+  return parts.join(" ").slice(0, 600);
+}
+
+async function briefImages(guide, audience) {
+  const outline = guide.sections.map((s, i) => `${i}. ${s.heading}: ${sectionText(s)}`).join("\n");
   const raw = await openAIChat([
     {role: "system", content: "You are a photo editor for IndiaHealthInfo, a neutral, non-promotional information site for international patients considering healthcare travel to India. You commission calm, realistic editorial photographs. Return STRICT JSON only."},
     {role: "user", content: `Guide title: ${guide.title}
-Audience: patients from ${countryName}
+Summary: ${guide.summary}
+Audience: ${audience}
 Sections:
 ${outline}
 
@@ -212,7 +230,7 @@ Return JSON:
   "sections": [ {"index": number, "scene": string, "alt": string} ]  (exactly ${INLINE_IMAGES}, for the ${INLINE_IMAGES} sections that benefit most from a picture; distinct indexes from the list above)
 }
 
-"scene": 1-3 sentences describing a realistic photograph: who is in it, where, what they are doing, the mood. Good subjects: a patient and companion talking with a clinician in a bright consultation room, someone reviewing printed medical records or a travel itinerary at home, a calm hospital corridor or recovery room in India, a physiotherapy session, packing for a trip, a video follow-up call after returning home, an Indian city street or airport arrival. Make the hero specific to the treatment. Never depict an operation in progress, blood, needles, a named or branded hospital, readable text, documents with legible writing, or national flags. Do not describe people by skin colour or stereotype; "an international patient", "a middle-aged couple" etc. is fine.
+"scene": 1-3 sentences describing a realistic photograph: who is in it, where, what they are doing, the mood. Good subjects: a patient and companion talking with a clinician in a bright consultation room, someone reviewing printed medical records or a travel itinerary at home, a calm hospital corridor or recovery room in India, a physiotherapy session, packing for a trip, a video follow-up call after returning home, an Indian city street or airport arrival. Make the hero specific to the guide's topic. Never depict an operation in progress, blood, needles, a named or branded hospital, readable text, documents with legible writing, or national flags. Do not describe people by skin colour or stereotype; "an international patient", "a middle-aged couple" etc. is fine.
 "alt": concise, literal alt text (<= 125 chars) describing the image for screen readers.`},
   ], {temperature: 0.7});
 
@@ -297,36 +315,44 @@ async function generateImage(scene, outBase) {
   throw lastErr;
 }
 
-// Mutates `guide`: sets guide.image and sections[i].image for each photo that
-// was generated. Never throws; a guide without photos falls back to its SVG.
-async function addImages(guide, countryName) {
+// Generates a hero + inline photos for a guide. Never throws; returns
+// {image?, sections: {index: img}, made}. Missing photos fall back to the SVG.
+async function makeImages(guide, audience) {
+  const out = {image: undefined, sections: {}, made: 0};
   let brief;
   try {
-    brief = await briefImages(guide, countryName);
+    brief = await briefImages(guide, audience);
   } catch (err) {
     console.log(`::warning::Image brief failed for ${guide.slug}: ${err.message}`);
-    return 0;
+    return out;
   }
-  let made = 0;
   const jobs = [
-    {scene: brief.hero.scene, alt: brief.hero.alt, base: `${guide.slug}-hero`, apply: img => (guide.image = img)},
+    {scene: brief.hero.scene, alt: brief.hero.alt, base: `${guide.slug}-hero`, apply: img => (out.image = img)},
     ...brief.sections.map((b, n) => ({
       scene: b.scene, alt: b.alt, base: `${guide.slug}-${n + 1}`,
-      apply: img => (guide.sections[b.index].image = img),
+      apply: img => (out.sections[b.index] = img),
     })),
   ];
   for (const j of jobs) {
     try {
       const file = await generateImage(j.scene, j.base);
-      console.log(`  generated ${file} (${IMAGE_MODEL})`);
+      console.log(`  [${guide.slug}] generated ${file} (${IMAGE_MODEL})`);
       j.apply({src: `/blog/${file}`, alt: j.alt.trim()});
-      made++;
+      out.made++;
     } catch (err) {
       console.log(`::warning::Image ${j.base} failed: ${err.message}`);
       if (err.fatal || /image generation model/.test(err.message)) break; // same error would repeat for the rest
     }
   }
-  return made;
+  return out;
+}
+
+// Daily guides store photos inline in content/daily-guides.json.
+async function addImages(guide, countryName) {
+  const r = await makeImages(guide, `patients from ${countryName}`);
+  if (r.image) guide.image = r.image;
+  for (const [i, img] of Object.entries(r.sections)) guide.sections[i].image = img;
+  return r.made;
 }
 
 function countryNameForSlug(slug) {
@@ -334,16 +360,66 @@ function countryNameForSlug(slug) {
   return c ? c.name : "outside India";
 }
 
-async function backfillImages() {
-  const data = loadData();
-  const todo = data.filter(g => !g.image).slice(0, 3); // cap per run to bound cost
-  if (!todo.length) return console.log("Every daily guide already has photos.");
-  for (const g of todo) {
-    console.log(`Backfilling photos: ${g.slug}`);
-    const made = await addImages(g, countryNameForSlug(g.slug));
-    console.log(`  ${made} image(s) added`);
+function loadLibraryImages() {
+  return existsSync(LIBRARY_IMAGES_FILE) ? JSON.parse(readFileSync(LIBRARY_IMAGES_FILE, "utf8")) : {};
+}
+
+// Load the hand-written guides (the merged `guides` export of lib/content.ts,
+// minus daily ones) by transpiling the data-only TS modules with typescript.
+async function loadLibraryGuides() {
+  const ts = (await import("typescript")).default;
+  const dir = mkdtempSync(join(tmpdir(), "ihi-guides-"));
+  try {
+    for (const f of ["content", "milestone2-guides"]) {
+      const src = readFileSync(join(LIB_DIR, `${f}.ts`), "utf8");
+      const js = ts.transpileModule(src, {compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}}).outputText
+        .replace(/from\s*["']@\/lib\/([\w-]+)["']/g, (_, m) => `from "./${m}.mjs"`);
+      writeFileSync(join(dir, `${f}.mjs`), js);
+    }
+    // Stub: daily guides are handled separately and their module imports JSON.
+    writeFileSync(join(dir, "daily-guides.mjs"), "export const dailyGuides=[];export const dailyGuideSlugs=new Set();");
+    const mod = await import(pathToFileURL(join(dir, "content.mjs")).href);
+    return mod.guides;
+  } finally {
+    rmSync(dir, {recursive: true, force: true});
   }
-  writeFileSync(DATA_FILE, JSON.stringify(data, null, 2) + "\n");
+}
+
+async function backfillImages() {
+  const limit = Math.max(1, parseInt(process.env.BACKFILL_LIMIT || "3", 10) || 3);
+  const data = loadData();
+  const libImages = loadLibraryImages();
+  const dailySlugs = new Set(data.map(g => g.slug));
+  const library = (await loadLibraryGuides()).filter(g => !dailySlugs.has(g.slug));
+
+  const todo = [
+    ...data.filter(g => !g.image).map(g => ({kind: "daily", g})),
+    ...library.filter(g => !libImages[g.slug]?.image).map(g => ({kind: "library", g})),
+  ].slice(0, limit);
+  if (!todo.length) return console.log("Every guide already has photos.");
+  console.log(`Backfilling photos for ${todo.length} guide(s) (limit ${limit}).`);
+
+  // A few guides at a time; each guide's images are generated sequentially.
+  const CONCURRENCY = 3;
+  let next = 0;
+  const save = () => {
+    writeFileSync(DATA_FILE, JSON.stringify(data, null, 2) + "\n");
+    writeFileSync(LIBRARY_IMAGES_FILE, JSON.stringify(libImages, null, 2) + "\n");
+  };
+  await Promise.all(Array.from({length: CONCURRENCY}, async () => {
+    while (next < todo.length) {
+      const {kind, g} = todo[next++];
+      if (kind === "daily") {
+        const made = await addImages(g, countryNameForSlug(g.slug));
+        console.log(`  [${g.slug}] ${made} image(s) added`);
+      } else {
+        const r = await makeImages(g, "international patients researching healthcare travel to India");
+        if (r.image) libImages[g.slug] = {image: r.image, sections: r.sections};
+        console.log(`  [${g.slug}] ${r.made} image(s) added`);
+      }
+      save();
+    }
+  }));
 }
 
 function draftMock(country, treatment) {

@@ -1,6 +1,6 @@
-import Link from "next/link";import {notFound} from "next/navigation";import type {Metadata} from "next";import {guides,authors} from "@/lib/content";import {guideImage,type GuideImage} from "@/lib/daily-guides";
+import Link from "next/link";import {notFound} from "next/navigation";import type {Metadata} from "next";import {guides,authors} from "@/lib/content";import {guideImage,sectionImage,hasPhoto} from "@/lib/daily-guides";
 export function generateStaticParams(){return guides.map(g=>({slug:g.slug}))}
-export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{const {slug}=await params;const guide=guides.find(g=>g.slug===slug);return guide?{title:guide.title,description:guide.summary,openGraph:{images:["image" in guide?{url:guideImage(guide).src,width:1536,height:1024,alt:guideImage(guide).alt}:{url:`/blog/${guide.slug}.svg`,width:1200,height:630,alt:guide.title}]},alternates:{canonical:`/guides/${guide.slug}/`}}:{}}
+export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{const {slug}=await params;const guide=guides.find(g=>g.slug===slug);return guide?{title:guide.title,description:guide.summary,openGraph:{images:[hasPhoto(guide)?{url:guideImage(guide).src,width:1536,height:1024,alt:guideImage(guide).alt}:{url:`/blog/${guide.slug}.svg`,width:1200,height:630,alt:guide.title}]},alternates:{canonical:`/guides/${guide.slug}/`}}:{}}
 const SITE="https://indiahealthinfo.com";
 export default async function Page({params}:{params:Promise<{slug:string}>}){
   const {slug}=await params;const g=guides.find(g=>g.slug===slug);if(!g)notFound();
@@ -15,18 +15,18 @@ export default async function Page({params}:{params:Promise<{slug:string}>}){
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(ld)}}/>
     <div className="page-head"><div className="wrap"><div className="eyebrow">{g.category} · Independent guide</div><h1>{g.title}</h1><p>{g.summary}</p><div className="meta">{author&&<>By <a href={author.linkedin} target="_blank" rel="noopener noreferrer">{author.name}</a> · </>}Published {g.date} · Editorial review required before relying on time-sensitive requirements</div></div></div>
     <section className="section"><article className="wrap article">
-      <img src={hero.src} alt={hero.alt} fetchPriority="high" style={{display:"block",width:"100%",height:"auto",aspectRatio:"image" in g?"3 / 2":undefined,objectFit:"cover",borderRadius:16,marginBottom:28}}/>
+      <img src={hero.src} alt={hero.alt} fetchPriority="high" style={{display:"block",width:"100%",height:"auto",aspectRatio:hasPhoto(g)?"3 / 2":undefined,objectFit:"cover",borderRadius:16,marginBottom:28}}/>
       <div className="notice">Educational information only; not a substitute for medical, insurance, immigration or legal advice. Always confirm details with the relevant professional or authority.</div>
       {lead.map((p,i)=><p key={i} style={{fontSize:"1.08rem"}}>{p}</p>)}
-      {g.sections.map(s=><section key={s.heading}>
+      {g.sections.map((s,si)=>{const simg=sectionImage(g,si);return <section key={s.heading}>
         <h2>{s.heading}</h2>
         {"body" in s && (Array.isArray(s.body)?(s.body as readonly string[]).map((p,i)=><p key={i}>{p}</p>):<p>{s.body as string}</p>)}
         {"points" in s && <ul>{(s.points as readonly (readonly [string,string])[]).map(([b,t],i)=><li key={i}><strong>{b}</strong> {t}</li>)}</ul>}
         {"list" in s && ("ordered" in s&&s.ordered?<ol>{(s.list as readonly string[]).map((x,i)=><li key={i}>{x}</li>)}</ol>:<ul>{(s.list as readonly string[]).map((x,i)=><li key={i}>{x}</li>)}</ul>)}
         {"table" in s && <table style={{width:"100%",borderCollapse:"collapse",margin:"8px 0 4px"}}><thead><tr>{(s.table.head as readonly string[]).map(h=><th key={h} style={{textAlign:"left",border:"1px solid #cfdae6",padding:"8px 12px",background:"#eef4fa"}}>{h}</th>)}</tr></thead><tbody>{(s.table.rows as readonly (readonly string[])[]).map((r,i)=><tr key={i}>{r.map((c,j)=><td key={j} style={{border:"1px solid #cfdae6",padding:"8px 12px",verticalAlign:"top"}}>{c}</td>)}</tr>)}</tbody></table>}
         {"after" in s && <p>{s.after as string}</p>}
-        {"image" in s && s.image && <figure style={{margin:"20px 0 8px"}}><img src={(s.image as GuideImage).src} alt={(s.image as GuideImage).alt} loading="lazy" style={{display:"block",width:"100%",height:"auto",aspectRatio:"3 / 2",objectFit:"cover",borderRadius:14}}/></figure>}
-      </section>)}
+        {simg && <figure style={{margin:"20px 0 8px"}}><img src={simg.src} alt={simg.alt} loading="lazy" style={{display:"block",width:"100%",height:"auto",aspectRatio:"3 / 2",objectFit:"cover",borderRadius:14}}/></figure>}
+      </section>})}
       {faqs.length>0&&<section><h2>Frequently asked questions</h2>{faqs.map(([q,a])=><div key={q}><h3>{q}</h3><p>{a}</p></div>)}</section>}
       {references.length>0&&<section><h2>References</h2><ol>{references.map(([t,u],i)=><li key={i} style={{marginBottom:8}}>{t} <a href={u} target="_blank" rel="noopener noreferrer" style={{wordBreak:"break-all"}}>{u}</a></li>)}</ol></section>}
       {g.sources.length>0&&<section><h2>Official resources</h2><ul>{g.sources.map(([name,url])=><li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{name}</a></li>)}</ul></section>}
