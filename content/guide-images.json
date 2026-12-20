@@ -1,1 +1,418 @@
-{}
+{
+  "medical-visa-india": {
+    "image": {
+      "src": "/blog/medical-visa-india-hero.webp",
+      "alt": "Patient and companion reviewing medical visa documents with laptop open."
+    },
+    "sections": {
+      "1": {
+        "src": "/blog/medical-visa-india-1.webp",
+        "alt": "Person reviewing medical records and appointment letter at home."
+      },
+      "3": {
+        "src": "/blog/medical-visa-india-2.webp",
+        "alt": "Couple planning travel itinerary with laptop and brochures."
+      }
+    }
+  },
+  "medical-travel-checklist": {
+    "image": {
+      "src": "/blog/medical-travel-checklist-hero.webp",
+      "alt": "Patient and companion discussing treatment plans with a clinician in a consultation room."
+    },
+    "sections": {
+      "0": {
+        "src": "/blog/medical-travel-checklist-1.webp",
+        "alt": "Person reviewing medical records and travel checklist at home."
+      },
+      "3": {
+        "src": "/blog/medical-travel-checklist-2.webp",
+        "alt": "Patient walking with caregiver in a calm hospital corridor."
+      }
+    }
+  },
+  "insurance-treatment-abroad": {
+    "image": {
+      "src": "/blog/insurance-treatment-abroad-hero.webp",
+      "alt": "International patient reviewing health insurance documents at home with a laptop."
+    },
+    "sections": {
+      "1": {
+        "src": "/blog/insurance-treatment-abroad-1.webp",
+        "alt": "Couple consulting with a doctor in India about treatment and coverage."
+      },
+      "2": {
+        "src": "/blog/insurance-treatment-abroad-2.webp",
+        "alt": "Patient organizing medical bills and receipts with a calculator and phone."
+      }
+    }
+  },
+  "choosing-hospital-india": {
+    "image": {
+      "src": "/blog/choosing-hospital-india-hero.webp",
+      "alt": "Patient and companion discuss hospital accreditation with a doctor in a consultation room."
+    },
+    "sections": {
+      "1": {
+        "src": "/blog/choosing-hospital-india-1.webp",
+        "alt": "Couple verifying hospital accreditation on a laptop at home."
+      },
+      "2": {
+        "src": "/blog/choosing-hospital-india-2.webp",
+        "alt": "Patient discussing hospital services with a nurse in a hospital room."
+      }
+    }
+  },
+  "treatment-cost-estimate-india": {
+    "image": {
+      "src": "/blog/treatment-cost-estimate-india-hero.webp",
+      "alt": "Patient and companion discussing treatment estimate with clinician in consultation room."
+    },
+    "sections": {
+      "0": {
+        "src": "/blog/treatment-cost-estimate-india-1.webp",
+        "alt": "Couple reviewing hospital treatment estimate at home with a laptop."
+      },
+      "2": {
+        "src": "/blog/treatment-cost-estimate-india-2.webp",
+        "alt": "Patient and clinician discussing treatment plan changes in hospital office."
+      }
+    }
+  },
+  "medical-visa-vs-tourist-visa": {
+    "image": {
+      "src": "/blog/medical-visa-vs-tourist-visa-hero.webp",
+      "alt": "Patient reviewing Indian visa options on laptop with documents on desk."
+    },
+    "sections": {
+      "1": {
+        "src": "/blog/medical-visa-vs-tourist-visa-1.webp",
+        "alt": "People in consulate waiting area with documents for visa appointments."
+      },
+      "2": {
+        "src": "/blog/medical-visa-vs-tourist-visa-2.webp",
+        "alt": "Patient and doctor reviewing appointment documents in consultation room."
+      }
+    }
+  },
+  "aftercare-return-flight": {
+    "image": {
+      "src": "/blog/aftercare-return-flight-hero.webp",
+      "alt": "Patient and clinician discussing travel plans in a hospital recovery room."
+    },
+    "sections": {
+      "1": {
+        "src": "/blog/aftercare-return-flight-1.webp",
+        "alt": "Patient and companion receiving a written discharge plan from a clinician."
+      },
+      "3": {
+        "src": "/blog/aftercare-return-flight-2.webp",
+        "alt": "Person reviewing medical records and travel itinerary at home."
+      }
+    }
+  },
+  "hospital-bills-hidden-costs-india": {
+    "image": {
+      "src": "/blog/hospital-bills-hidden-costs-india-hero.webp",
+      "alt": "Patient and companion reviewing a hospital bill with a billing officer in India."
+    },
+    "sections": {
+      "1": {
+        "src": "/blog/hospital-bills-hidden-costs-india-1.webp",
+        "alt": "Patient and companion comparing a hospital bill with an estimate in a hospital room."
+      },
+      "3": {
+        "src": "/blog/hospital-bills-hidden-costs-india-2.webp",
+        "alt": "Patient receiving documents and contact information from hospital staff in an office."
+      }
+    }
+  },
+  "recovery-follow-up-care-home": {
+    "image": {
+      "src": "/blog/recovery-follow-up-care-home-hero.webp",
+      "alt": "Patient and companion in a hospital room discussing a discharge summary with a clinician."
+    },
+    "sections": {
+      "0": {
+        "src": "/blog/recovery-follow-up-care-home-1.webp",
+        "alt": "Couple at home reviewing medical records and taking notes."
+      },
+      "3": {
+        "src": "/blog/recovery-follow-up-care-home-2.webp",
+        "alt": "Patient and local doctor discussing follow-up care with digital records."
+      }
+    }
+  },
+  "knee-hip-replacement-india": {
+    "image": {
+      "src": "/blog/knee-hip-replacement-india-hero.webp",
+      "alt": "Patient and companion discussing joint replacement with clinician."
+    },
+    "sections": {
+      "1": {
+        "src": "/blog/knee-hip-replacement-india-1.webp",
+        "alt": "Patient and companion checking hospital accreditation online."
+      },
+      "3": {
+        "src": "/blog/knee-hip-replacement-india-2.webp",
+        "alt": "Patient reviewing itemized medical bill with hospital staff."
+      }
+    }
+  },
+  "cancer-care-india": {
+    "image": {
+      "src": "/blog/cancer-care-india-hero.webp",
+      "alt": "Patient and companion discussing treatment with a clinician in a consultation room."
+    },
+    "sections": {
+      "0": {
+        "src": "/blog/cancer-care-india-1.webp",
+        "alt": "Patient organizing medical records at home."
+      },
+      "2": {
+        "src": "/blog/cancer-care-india-2.webp",
+        "alt": "Couple planning an extended stay in India with a laptop in a living room."
+      }
+    }
+  },
+  "cardiac-care-india": {
+    "image": {
+      "src": "/blog/cardiac-care-india-hero.webp",
+      "alt": "Patient and cardiologist discussing treatment plan in consultation room."
+    },
+    "sections": {
+      "0": {
+        "src": "/blog/cardiac-care-india-1.webp",
+        "alt": "Person organizing medical records on a table with a laptop nearby."
+      },
+      "2": {
+        "src": "/blog/cardiac-care-india-2.webp",
+        "alt": "Nurse walking in a hospital corridor near intensive care unit doors."
+      }
+    }
+  },
+  "fertility-treatment-india": {
+    "image": {
+      "src": "/blog/fertility-treatment-india-hero.webp",
+      "alt": "A couple discussing fertility treatment with a clinician in a consultation room."
+    },
+    "sections": {
+      "0": {
+        "src": "/blog/fertility-treatment-india-1.webp",
+        "alt": "Patient reviewing fertility laws on a laptop at home."
+      },
+      "1": {
+        "src": "/blog/fertility-treatment-india-2.webp",
+        "alt": "Patient and companion touring a fertility clinic in India."
+      }
+    }
+  },
+  "india-medical-visa-from-uk": {
+    "image": {
+      "src": "/blog/india-medical-visa-from-uk-hero.webp",
+      "alt": "Patient reviewing Indian visa requirements on a laptop at home with documents."
+    },
+    "sections": {
+      "0": {
+        "src": "/blog/india-medical-visa-from-uk-1.webp",
+        "alt": "Person using desktop computer to check Indian visa requirements."
+      },
+      "3": {
+        "src": "/blog/india-medical-visa-from-uk-2.webp",
+        "alt": "Couple packing travel documents and suitcase in living room."
+      }
+    }
+  },
+  "india-medical-visa-from-nigeria": {
+    "image": {
+      "src": "/blog/india-medical-visa-from-nigeria-hero.webp",
+      "alt": "Patient and companion reviewing Indian visa website on a laptop."
+    },
+    "sections": {
+      "1": {
+        "src": "/blog/india-medical-visa-from-nigeria-1.webp",
+        "alt": "Hospital representative giving an invitation letter to a patient."
+      },
+      "3": {
+        "src": "/blog/india-medical-visa-from-nigeria-2.webp",
+        "alt": "Patient organizing and copying documents at a desk."
+      }
+    }
+  },
+  "india-medical-visa-from-bangladesh": {
+    "image": {
+      "src": "/blog/india-medical-visa-from-bangladesh-hero.webp",
+      "alt": "Patient and companion consulting with a clinician about visa requirements in a bright room."
+    },
+    "sections": {
+      "1": {
+        "src": "/blog/india-medical-visa-from-bangladesh-1.webp",
+        "alt": "Hospital administrator giving an invitation letter to a patient and companion."
+      },
+      "2": {
+        "src": "/blog/india-medical-visa-from-bangladesh-2.webp",
+        "alt": "Couple reviewing travel documents and medical reports at a kitchen table."
+      }
+    }
+  },
+  "hospitals-in-bengaluru": {
+    "image": {
+      "src": "/blog/hospitals-in-bengaluru-hero.webp",
+      "alt": "Patient and companion in a hospital consultation room with a clinician."
+    },
+    "sections": {
+      "0": {
+        "src": "/blog/hospitals-in-bengaluru-1.webp",
+        "alt": "Couple reviewing medical records and accreditation documents at home."
+      },
+      "1": {
+        "src": "/blog/hospitals-in-bengaluru-2.webp",
+        "alt": "Patient greeted by a transport service driver at Bengaluru airport."
+      }
+    }
+  },
+  "understanding-hospital-bills-india": {
+    "image": {
+      "src": "/blog/understanding-hospital-bills-india-hero.webp",
+      "alt": "Patient and caregiver reviewing a hospital estimate with a clinician in a consultation room."
+    },
+    "sections": {
+      "1": {
+        "src": "/blog/understanding-hospital-bills-india-1.webp",
+        "alt": "Couple reviewing medical bills and records at home."
+      },
+      "5": {
+        "src": "/blog/understanding-hospital-bills-india-2.webp",
+        "alt": "Patient and caregiver at an airport counter discussing travel documents."
+      }
+    }
+  },
+  "hospitals-in-chennai": {
+    "image": {
+      "src": "/blog/hospitals-in-chennai-hero.webp",
+      "alt": "Couple reviewing hospitals and accreditations on a laptop at home."
+    },
+    "sections": {
+      "1": {
+        "src": "/blog/hospitals-in-chennai-1.webp",
+        "alt": "Patient arriving at a hospital in Chennai from an auto-rickshaw."
+      },
+      "2": {
+        "src": "/blog/hospitals-in-chennai-2.webp",
+        "alt": "Patient and companion discussing accommodation with hospital staff."
+      }
+    }
+  },
+  "hair-transplant-india": {
+    "image": {
+      "src": "/blog/hair-transplant-india-hero.webp",
+      "alt": "Patient and clinician discussing hair transplant in a consultation room."
+    },
+    "sections": {
+      "0": {
+        "src": "/blog/hair-transplant-india-1.webp",
+        "alt": "Patient and clinician reviewing hair transplant assessment document."
+      },
+      "1": {
+        "src": "/blog/hair-transplant-india-2.webp",
+        "alt": "Clinician explaining hair transplant process to patient in clinic."
+      }
+    }
+  },
+  "dental-treatment-india": {
+    "image": {
+      "src": "/blog/dental-treatment-india-hero.webp",
+      "alt": "Patient and companion in consultation room discussing dental plans with a dentist."
+    },
+    "sections": {
+      "0": {
+        "src": "/blog/dental-treatment-india-1.webp",
+        "alt": "Person reviewing dental records and treatment plan on a laptop at home."
+      },
+      "2": {
+        "src": "/blog/dental-treatment-india-2.webp",
+        "alt": "Dentist showing a patient around a dental clinic with sterilization equipment."
+      }
+    }
+  },
+  "cosmetic-surgery-india": {
+    "image": {
+      "src": "/blog/cosmetic-surgery-india-hero.webp",
+      "alt": "Patient and companion consulting with clinician in a bright room."
+    },
+    "sections": {
+      "1": {
+        "src": "/blog/cosmetic-surgery-india-1.webp",
+        "alt": "Patient reviewing medical records at home on a laptop."
+      },
+      "3": {
+        "src": "/blog/cosmetic-surgery-india-2.webp",
+        "alt": "Patient checking travel itinerary in an airport lounge."
+      }
+    }
+  },
+  "organ-transplant-india": {
+    "image": {
+      "src": "/blog/organ-transplant-india-hero.webp",
+      "alt": "Patient and companion consult with clinician about organ transplant options in a consultation room."
+    },
+    "sections": {
+      "0": {
+        "src": "/blog/organ-transplant-india-1.webp",
+        "alt": "Couple reviewing legal documents and information about organ transplantation at a home desk."
+      },
+      "3": {
+        "src": "/blog/organ-transplant-india-2.webp",
+        "alt": "Calm hospital corridor in India with medical staff in the background."
+      }
+    }
+  },
+  "hospitals-in-delhi": {
+    "image": {
+      "src": "/blog/hospitals-in-delhi-hero.webp",
+      "alt": "Patient and companion with hospital staff, viewing map of Delhi NCR in hospital lobby."
+    },
+    "sections": {
+      "0": {
+        "src": "/blog/hospitals-in-delhi-1.webp",
+        "alt": "Patient checking hospital accreditation on a laptop at home."
+      },
+      "1": {
+        "src": "/blog/hospitals-in-delhi-2.webp",
+        "alt": "Taxi driver and patient using map app outside airport terminal."
+      }
+    }
+  },
+  "leftover-antibiotics-sore-throat": {
+    "image": {
+      "src": "/blog/leftover-antibiotics-sore-throat-hero.webp",
+      "alt": "Patient examining antibiotics with a laptop showing a medical website nearby."
+    },
+    "sections": {
+      "0": {
+        "src": "/blog/leftover-antibiotics-sore-throat-1.webp",
+        "alt": "Woman consulting with a pharmacist about antibiotics in a pharmacy."
+      },
+      "6": {
+        "src": "/blog/leftover-antibiotics-sore-throat-2.webp",
+        "alt": "Doctor advising a couple in a modern office."
+      }
+    }
+  },
+  "cosmetic-surgery-india-us-patients": {
+    "image": {
+      "src": "/blog/cosmetic-surgery-india-us-patients-hero.webp",
+      "alt": "Patient and companion consulting with a surgeon in a bright room about cosmetic surgery."
+    },
+    "sections": {
+      "8": {
+        "src": "/blog/cosmetic-surgery-india-us-patients-1.webp",
+        "alt": "Couple reviewing materials about choosing a cosmetic surgeon in India at home."
+      },
+      "10": {
+        "src": "/blog/cosmetic-surgery-india-us-patients-2.webp",
+        "alt": "Patient resting in a calm recovery room in an Indian hospital with a nurse checking a chart."
+      }
+    }
+  }
+}
