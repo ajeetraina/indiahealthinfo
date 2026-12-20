@@ -12,11 +12,19 @@
     "sections": [
       {
         "heading": "Initial Consultation and Decision-Making",
-        "body": "Nigerian patients should first discuss the possibility of knee replacement surgery with their home clinician. This ensures that the decision is medically sound and that any underlying health conditions are appropriately managed before considering surgery abroad."
+        "body": "Nigerian patients should first discuss the possibility of knee replacement surgery with their home clinician. This ensures that the decision is medically sound and that any underlying health conditions are appropriately managed before considering surgery abroad.",
+        "image": {
+          "src": "/blog/knee-replacement-in-india-for-nigeria-patients-1.webp",
+          "alt": "Patient and companion in consultation room discussing knee replacement with clinician."
+        }
       },
       {
         "heading": "Verifying Indian Medical Providers",
-        "body": "When selecting a hospital in India, confirm that it is accredited by the National Accreditation Board for Hospitals & Healthcare Providers (NABH). This accreditation ensures that the facility meets certain quality and safety standards."
+        "body": "When selecting a hospital in India, confirm that it is accredited by the National Accreditation Board for Hospitals & Healthcare Providers (NABH). This accreditation ensures that the facility meets certain quality and safety standards.",
+        "image": {
+          "src": "/blog/knee-replacement-in-india-for-nigeria-patients-2.webp",
+          "alt": "Person reviewing hospital accreditation online and taking notes."
+        }
       },
       {
         "heading": "Visa and Documentation",
@@ -67,6 +75,10 @@
       "medical-travel-checklist",
       "choosing-hospital-india",
       "treatment-cost-estimate-india"
-    ]
+    ],
+    "image": {
+      "src": "/blog/knee-replacement-in-india-for-nigeria-patients-hero.webp",
+      "alt": "Patient with a cane walking with a companion in a hospital corridor in India."
+    }
   }
 ]
