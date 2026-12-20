@@ -9,9 +9,9 @@ export default function ChatbotWidget() {
   return (
     <>
       {open && (
-        <div className="chatbot-panel" role="dialog" aria-label="Ask our Health Advisor, the IndiaHealthInfo AI assistant">
+        <div className="chatbot-panel" role="dialog" aria-label="Ask a Health Advisor">
           <div className="chatbot-head">
-            <strong>Ask our Health Advisor</strong>
+            <strong>Ask a Health Advisor</strong>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close chat">
               <X size={18} />
             </button>
@@ -21,7 +21,7 @@ export default function ChatbotWidget() {
           </p>
           <iframe
             src={EMBED_URL}
-            title="Ask our Health Advisor, the IndiaHealthInfo AI assistant"
+            title="Ask a Health Advisor"
             allow="clipboard-write *"
             loading="lazy"
           />
@@ -31,9 +31,9 @@ export default function ChatbotWidget() {
         type="button"
         className="chatbot-fab"
         onClick={() => setOpen(o => !o)}
-        aria-label={open ? "Close Health Advisor chat" : "Ask our Health Advisor"}
+        aria-label={open ? "Close Health Advisor chat" : "Ask a Health Advisor"}
       >
-        <MessageCircle size={20} /> {open ? "Close" : "Ask our Health Advisor"}
+        <MessageCircle size={20} /> {open ? "Close" : "Ask a Health Advisor"}
       </button>
     </>
   );
