@@ -80,5 +80,91 @@
       "src": "/blog/knee-replacement-in-india-for-nigeria-patients-hero.webp",
       "alt": "Patient with a cane walking with a companion in a hospital corridor in India."
     }
+  },
+  {
+    "slug": "cardiac-care-in-india-for-uk-patients",
+    "title": "Cardiac Care Options in India for UK Patients",
+    "category": "Treatments",
+    "summary": "Explore cardiac care in India, focusing on essential considerations for UK patients.",
+    "date": "2026-12-21",
+    "lead": [
+      "India is a destination for cardiac care, offering diverse treatment options for international patients, including those from the United Kingdom.",
+      "Before proceeding, UK patients should consult with their local healthcare providers and thoroughly verify Indian medical facilities and accreditations."
+    ],
+    "sections": [
+      {
+        "heading": "Consultation with UK Clinicians",
+        "body": "UK patients should first discuss potential treatments with their home healthcare providers. This ensures that the decision aligns with their medical needs and that they understand the implications of travelling for treatment."
+      },
+      {
+        "heading": "Verifying Indian Healthcare Providers",
+        "body": "Patients must verify the accreditation of Indian hospitals through the National Accreditation Board for Hospitals & Healthcare Providers (NABH). This step is crucial to ensure the quality and safety of the healthcare facility.",
+        "image": {
+          "src": "/blog/cardiac-care-in-india-for-uk-patients-1.webp",
+          "alt": "Couple verifying Indian hospital accreditation at home."
+        }
+      },
+      {
+        "heading": "Visa and Documentation Requirements",
+        "body": "UK patients should confirm visa requirements through the official Indian Visa Online portal. Ensuring correct documentation is vital for a smooth travel experience."
+      },
+      {
+        "heading": "Cost and Insurance Considerations",
+        "body": "It is important for patients to discuss costs and insurance coverage with their providers. UK patients should verify with their insurers about coverage for treatments abroad and any potential out-of-pocket expenses."
+      },
+      {
+        "heading": "Recovery and Follow-Up Care",
+        "body": "After returning to the UK, patients should have a follow-up plan in place with their local healthcare providers. This ensures continuity of care and addresses any post-treatment concerns.",
+        "image": {
+          "src": "/blog/cardiac-care-in-india-for-uk-patients-2.webp",
+          "alt": "Patient having a video follow-up call with a UK clinician."
+        }
+      }
+    ],
+    "faqs": [
+      [
+        "Why should UK patients consult local clinicians first?",
+        "Consulting with local clinicians ensures that the decision to seek treatment abroad aligns with medical needs and provides a professional assessment of the options."
+      ],
+      [
+        "How can patients verify the accreditation of Indian hospitals?",
+        "Patients can verify hospital accreditation through the National Accreditation Board for Hospitals & Healthcare Providers (NABH) website."
+      ],
+      [
+        "What visa information should UK patients verify?",
+        "UK patients should verify visa requirements through the official Indian Visa Online portal to ensure they have the correct documentation."
+      ],
+      [
+        "What should UK patients do for follow-up care after returning home?",
+        "Patients should arrange follow-up care with their local healthcare providers to ensure continuity and address any post-treatment issues."
+      ]
+    ],
+    "sources": [
+      [
+        "Indian Visa Online — e-Visa information",
+        "https://indianvisaonline.gov.in/evisa/tvoa.html"
+      ],
+      [
+        "National Accreditation Board for Hospitals & Healthcare Providers (NABH)",
+        "https://nabh.co/"
+      ],
+      [
+        "CDC — Medical Tourism",
+        "https://wwwnc.cdc.gov/travel/page/medical-tourism"
+      ],
+      [
+        "CDC — Travelers' Health: India",
+        "https://wwwnc.cdc.gov/travel/destinations/traveler/none/india"
+      ]
+    ],
+    "related": [
+      "medical-travel-checklist",
+      "choosing-hospital-india",
+      "treatment-cost-estimate-india"
+    ],
+    "image": {
+      "src": "/blog/cardiac-care-in-india-for-uk-patients-hero.webp",
+      "alt": "A patient and clinician discuss cardiac care in a consultation room."
+    }
   }
 ]
