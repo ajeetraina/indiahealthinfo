@@ -166,5 +166,87 @@
       "src": "/blog/cardiac-care-in-india-for-uk-patients-hero.webp",
       "alt": "A patient and clinician discuss cardiac care in a consultation room."
     }
+  },
+  {
+    "slug": "orthopaedic-care-in-india-for-uk-patients",
+    "title": "Orthopaedic Care in India: A Guide for UK Patients",
+    "category": "Treatments",
+    "summary": "Explore orthopaedic treatment options in India for UK residents.",
+    "date": "2026-12-22",
+    "lead": [
+      "India is a popular destination for orthopaedic care, offering a range of treatments for conditions such as joint replacements and spinal surgeries.",
+      "UK patients considering treatment in India should undertake thorough research and consult with their home clinicians before making decisions."
+    ],
+    "sections": [
+      {
+        "heading": "Consulting with Your UK Clinician",
+        "body": "Before considering orthopaedic treatment in India, it is essential to discuss your options with a clinician in the UK. They can help assess whether travelling abroad is suitable for your specific medical needs and provide guidance on potential risks and benefits."
+      },
+      {
+        "heading": "Verifying Indian Providers and Accreditation",
+        "body": "Ensure that the Indian healthcare provider is accredited by recognised bodies such as the National Accreditation Board for Hospitals & Healthcare Providers (NABH). This accreditation helps ensure that the facility meets certain quality and safety standards.",
+        "image": {
+          "src": "/blog/orthopaedic-care-in-india-for-uk-patients-1.webp",
+          "alt": "Healthcare administrator reviewing accreditation certificates in a hospital office."
+        }
+      },
+      {
+        "heading": "Visa and Documentation Requirements",
+        "body": "UK residents must apply for an appropriate visa to receive medical treatment in India. Verify the latest visa requirements and application procedures through official sources like the Indian Visa Online portal."
+      },
+      {
+        "heading": "Cost and Insurance Considerations",
+        "body": "Clarify costs and insurance coverage with both your UK insurer and the Indian healthcare provider. It is crucial to understand what is covered and what expenses you may need to bear personally.",
+        "image": {
+          "src": "/blog/orthopaedic-care-in-india-for-uk-patients-2.webp",
+          "alt": "Couple reviewing medical bills and insurance documents at home."
+        }
+      },
+      {
+        "heading": "Recovery and Follow-Up Care",
+        "body": "Plan for post-treatment recovery and follow-up care once back in the UK. Coordinate with your UK healthcare provider to ensure a seamless transition and continuity of care."
+      }
+    ],
+    "faqs": [
+      [
+        "How do I verify an Indian hospital's accreditation?",
+        "Check if the hospital is accredited by the National Accreditation Board for Hospitals & Healthcare Providers (NABH) through their official website."
+      ],
+      [
+        "What type of visa do I need for medical treatment in India?",
+        "UK residents should apply for a medical visa through the Indian Visa Online portal, ensuring all documentation is completed as required."
+      ],
+      [
+        "Will my UK health insurance cover treatment in India?",
+        "Consult with your UK insurance provider to understand the extent of coverage for treatments abroad and any out-of-pocket expenses you may incur."
+      ],
+      [
+        "How can I arrange follow-up care in the UK after treatment in India?",
+        "Coordinate with your UK healthcare provider before travelling to ensure a plan is in place for follow-up care upon your return."
+      ]
+    ],
+    "sources": [
+      [
+        "Indian Visa Online — e-Visa information",
+        "https://indianvisaonline.gov.in/evisa/tvoa.html"
+      ],
+      [
+        "National Accreditation Board for Hospitals & Healthcare Providers (NABH)",
+        "https://nabh.co/"
+      ],
+      [
+        "CDC — Medical Tourism",
+        "https://wwwnc.cdc.gov/travel/page/medical-tourism"
+      ]
+    ],
+    "related": [
+      "medical-travel-checklist",
+      "choosing-hospital-india",
+      "treatment-cost-estimate-india"
+    ],
+    "image": {
+      "src": "/blog/orthopaedic-care-in-india-for-uk-patients-hero.webp",
+      "alt": "Patient and companion consulting with a UK clinician about orthopaedic treatment in India."
+    }
   }
 ]
