@@ -248,5 +248,87 @@
       "src": "/blog/orthopaedic-care-in-india-for-uk-patients-hero.webp",
       "alt": "Patient and companion consulting with a UK clinician about orthopaedic treatment in India."
     }
+  },
+  {
+    "slug": "cancer-care-in-india-for-uk-patients",
+    "title": "Cancer Care Options in India for UK Patients",
+    "category": "Treatments",
+    "summary": "Explore cancer care in India with guidance for UK patients.",
+    "date": "2026-12-23",
+    "lead": [
+      "Cancer care in India can provide diverse treatment options for patients from the United Kingdom. However, careful planning and consultation are essential before making any decisions.",
+      "It is crucial for UK patients to first discuss potential treatments with their home clinician and verify the credentials of Indian healthcare providers."
+    ],
+    "sections": [
+      {
+        "heading": "Consultation with UK Clinicians",
+        "body": "Before considering treatment in India, UK patients should consult their home clinician to discuss the suitability of international care. This ensures that the chosen treatment aligns with the patient's medical needs and circumstances."
+      },
+      {
+        "heading": "Verifying Indian Healthcare Providers",
+        "body": "Patients should verify the accreditation of Indian hospitals through the National Accreditation Board for Hospitals & Healthcare Providers (NABH). This helps ensure that the facilities meet international standards for healthcare quality and safety.",
+        "image": {
+          "src": "/blog/cancer-care-in-india-for-uk-patients-1.webp",
+          "alt": "Couple reviewing documents to verify Indian hospital accreditation."
+        }
+      },
+      {
+        "heading": "Visa and Documentation Requirements",
+        "body": "UK patients must confirm visa requirements through official sources such as Indian Visa Online. Ensuring all documentation is in order can help avoid travel disruptions."
+      },
+      {
+        "heading": "Navigating Costs and Insurance",
+        "body": "Patients should discuss potential costs with their insurer to understand coverage options. It's important to clarify what aspects of treatment abroad may be covered under their current insurance policy."
+      },
+      {
+        "heading": "Post-Treatment Recovery and Follow-Up",
+        "body": "After returning to the UK, patients should arrange follow-up care with their home healthcare provider. This ensures continuity in monitoring recovery and managing any ongoing treatment needs.",
+        "image": {
+          "src": "/blog/cancer-care-in-india-for-uk-patients-2.webp",
+          "alt": "Patient on video call with clinician discussing post-treatment recovery."
+        }
+      }
+    ],
+    "faqs": [
+      [
+        "How do I verify the accreditation of a hospital in India?",
+        "You can verify the accreditation of a hospital through the National Accreditation Board for Hospitals & Healthcare Providers (NABH) website."
+      ],
+      [
+        "What should I discuss with my UK clinician before going to India?",
+        "Discuss the suitability of the treatment, potential risks, and how it fits into your overall care plan."
+      ],
+      [
+        "How can I ensure my visa and travel documents are in order?",
+        "Consult the official Indian Visa Online portal to confirm visa requirements and ensure all travel documents are complete."
+      ],
+      [
+        "Will my UK health insurance cover treatment in India?",
+        "You need to check with your insurer about coverage for international treatments and clarify any conditions or exclusions."
+      ]
+    ],
+    "sources": [
+      [
+        "Indian Visa Online — e-Visa information",
+        "https://indianvisaonline.gov.in/evisa/tvoa.html"
+      ],
+      [
+        "CDC — Medical Tourism",
+        "https://wwwnc.cdc.gov/travel/page/medical-tourism"
+      ],
+      [
+        "CDC — Travelers' Health: India",
+        "https://wwwnc.cdc.gov/travel/destinations/traveler/none/india"
+      ]
+    ],
+    "related": [
+      "medical-travel-checklist",
+      "choosing-hospital-india",
+      "treatment-cost-estimate-india"
+    ],
+    "image": {
+      "src": "/blog/cancer-care-in-india-for-uk-patients-hero.webp",
+      "alt": "Patient and companion consulting with clinician in a UK clinic."
+    }
   }
 ]
