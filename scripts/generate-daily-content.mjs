@@ -2,7 +2,8 @@
 /**
  * Daily regional-content pipeline for indiahealthinfo.
  *
- * Picks the next unused (country x treatment) combination, asks OpenAI to draft
+ * Picks the next GUIDES_PER_RUN unused (country x treatment) combinations (spread
+ * across different countries/treatments), asks OpenAI to draft each as
  * an educational guide in the house style, validates it, appends it to
  * content/daily-guides.json, and renders a 1200x630 brand SVG to
  * public/blog/<slug>.svg (fallback/brand card). It then generates editorial
@@ -24,6 +25,7 @@
  *   OPENAI_IMAGE_MODEL   optional; by default the best image model the key can
  *                        access is chosen (newest gpt-image-*, else dall-e-3)
  *   IMAGE_QUALITY        low | medium | high (default "medium"; gpt-image only)
+ *   GUIDES_PER_RUN       new guides per run (default 4)
  */
 import {readFileSync, writeFileSync, existsSync, readdirSync, mkdtempSync, rmSync} from "node:fs";
 import {tmpdir} from "node:os";
@@ -71,6 +73,16 @@ const COUNTRIES = [
   {slug: "bangladesh", name: "Bangladesh", adj: "Bangladeshi", sources: []},
   {slug: "nepal", name: "Nepal", adj: "Nepali", sources: []},
   {slug: "nigeria", name: "Nigeria", adj: "Nigerian", sources: []},
+  {slug: "australia", name: "Australia", adj: "Australian", sources: [
+    ["Smartraveller (Australian Government) — India", "https://www.smartraveller.gov.au/destinations/asia/india"],
+  ]},
+  {slug: "uae", name: "the United Arab Emirates", adj: "UAE", sources: []},
+  {slug: "oman", name: "Oman", adj: "Omani", sources: []},
+  {slug: "kenya", name: "Kenya", adj: "Kenyan", sources: []},
+  {slug: "tanzania", name: "Tanzania", adj: "Tanzanian", sources: []},
+  {slug: "iraq", name: "Iraq", adj: "Iraqi", sources: []},
+  {slug: "sri-lanka", name: "Sri Lanka", adj: "Sri Lankan", sources: []},
+  {slug: "maldives", name: "the Maldives", adj: "Maldivian", sources: []},
 ];
 
 const TREATMENTS = [
@@ -86,6 +98,14 @@ const TREATMENTS = [
   {slug: "bariatric-surgery", label: "Bariatric (weight-loss) surgery"},
   {slug: "hair-transplant", label: "Hair transplant"},
   {slug: "knee-replacement", label: "Knee replacement surgery"},
+  {slug: "hip-replacement", label: "Hip replacement surgery"},
+  {slug: "kidney-transplant", label: "Kidney transplant"},
+  {slug: "liver-transplant", label: "Liver transplant"},
+  {slug: "bone-marrow-transplant", label: "Bone marrow transplant"},
+  {slug: "urology", label: "Urology care"},
+  {slug: "gastroenterology", label: "Gastroenterology and liver care"},
+  {slug: "paediatric-heart-surgery", label: "Paediatric heart surgery"},
+  {slug: "robotic-surgery", label: "Robotic surgery"},
 ];
 
 // Related guides that always exist in the library.
@@ -483,29 +503,34 @@ function validate(raw, allowedSources) {
 }
 
 // --- Main ----------------------------------------------------------------------
-async function main() {
-  if (BACKFILL) return backfillImages();
-  const existing = collectExistingSlugs();
+// How many new guides to publish per run (default 4). Override with GUIDES_PER_RUN.
+const GUIDES_PER_RUN = Math.max(1, parseInt(process.env.GUIDES_PER_RUN || "4", 10) || 4);
 
-  // Deterministic rotation: start at today's offset, take the first unused combo.
+// Pick up to `n` unused combos, starting from today's rotation offset and
+// preferring a different country and treatment for each pick so a single day
+// doesn't publish four guides for the same audience.
+function pickCombos(existing, n) {
   const combos = [];
-  for (const c of COUNTRIES) for (const t of TREATMENTS) combos.push({c, t});
-  const start = dayNumber() % combos.length;
-  let chosen = null;
-  for (let i = 0; i < combos.length; i++) {
-    const {c, t} = combos[(start + i) % combos.length];
-    const slug = `${t.slug}-in-india-for-${c.slug}-patients`;
-    if (!existing.has(slug)) {
-      chosen = {country: c, treatment: t, slug};
-      break;
+  for (const c of COUNTRIES) for (const t of TREATMENTS) combos.push({country: c, treatment: t, slug: `${t.slug}-in-india-for-${c.slug}-patients`});
+  // Stride through the matrix so consecutive days don't walk one country's list.
+  const start = (dayNumber() * 7) % combos.length;
+  const ordered = combos.map((_, i) => combos[(start + i) % combos.length]).filter(x => !existing.has(x.slug));
+  const picked = [];
+  const usedC = new Set(), usedT = new Set();
+  for (const strict of [true, false]) {
+    for (const x of ordered) {
+      if (picked.length >= n) break;
+      if (picked.includes(x)) continue;
+      if (strict && (usedC.has(x.country.slug) || usedT.has(x.treatment.slug))) continue;
+      picked.push(x);
+      usedC.add(x.country.slug);
+      usedT.add(x.treatment.slug);
     }
   }
-  if (!chosen) {
-    console.log("All region x treatment combinations already published. Nothing to generate today.");
-    return;
-  }
+  return {picked, remaining: ordered.length};
+}
 
-  const {country, treatment, slug} = chosen;
+async function generateGuide({country, treatment, slug}) {
   const allowedSources = [...CORE_SOURCES, ...country.sources];
   console.log(`Generating: ${slug}  (${MOCK ? "mock" : MODEL})`);
 
@@ -527,16 +552,40 @@ async function main() {
 
   if (!MOCK) {
     const made = await addImages(guide, country.name);
-    console.log(`Photos generated: ${made}/${1 + INLINE_IMAGES}`);
+    console.log(`  Photos generated: ${made}/${1 + INLINE_IMAGES}`);
   }
 
+  // Save after each guide so a later failure doesn't discard earlier ones.
   const data = loadData();
   data.push(guide);
   writeFileSync(DATA_FILE, JSON.stringify(data, null, 2) + "\n");
   writeFileSync(join(BLOG_DIR, `${slug}.svg`), buildSvg(treatment.label, country.adj));
+  console.log(`  Added guide "${guide.title}" and public/blog/${slug}.svg`);
+}
 
-  console.log(`Added guide "${guide.title}" and public/blog/${slug}.svg`);
-  console.log(`Total daily guides: ${data.length}`);
+async function main() {
+  if (BACKFILL) return backfillImages();
+  const {picked, remaining} = pickCombos(collectExistingSlugs(), GUIDES_PER_RUN);
+  if (!picked.length) {
+    console.log("All region x treatment combinations already published. Nothing to generate today.");
+    return;
+  }
+  console.log(`Publishing ${picked.length} guide(s) this run; ${remaining} unused combination(s) before this run.`);
+  if (remaining - picked.length < GUIDES_PER_RUN * 14) {
+    console.log(`::warning::Only ${remaining - picked.length} combinations left — add COUNTRIES/TREATMENTS soon.`);
+  }
+
+  let ok = 0;
+  for (const combo of picked) {
+    try {
+      await generateGuide(combo);
+      ok++;
+    } catch (err) {
+      console.log(`::warning::Failed to generate ${combo.slug}: ${err.message}`);
+    }
+  }
+  console.log(`Generated ${ok}/${picked.length} guide(s). Total daily guides: ${loadData().length}`);
+  if (ok === 0) throw new Error("no guides were generated");
 }
 
 main().catch(err => {

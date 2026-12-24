@@ -9,6 +9,10 @@ on:
         description: 'Only add photos to existing guides (do not publish a new guide)'
         type: boolean
         default: false
+      guides_per_run:
+        description: 'How many new guides to publish in this run'
+        type: number
+        default: 4
       backfill_limit:
         description: 'Max guides to add photos to in this run'
         type: number
@@ -21,17 +25,19 @@ concurrency:
 jobs:
   generate:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - run: npm install
-      - name: Generate today's regional guide
+      - name: Generate today's regional guides
         if: ${{ !inputs.backfill_only }}
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: gpt-4o
+          GUIDES_PER_RUN: ${{ inputs.guides_per_run || 4 }}
         run: node scripts/generate-daily-content.mjs
       - name: Backfill photos for guides missing them
         env:
@@ -51,4 +57,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add content public/blog
           git commit -m "Daily content update ($(date -u +%Y-%m-%d))"
+          # Main may have moved during the (longer) multi-guide run.
+          git pull --rebase origin main
           git push
