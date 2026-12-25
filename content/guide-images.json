@@ -383,6 +383,12 @@
       }
     }
   },
+  "medicine-expiry-date-strip-secrets": {
+    "image": {
+      "src": "/blog/medicine-expiry-date-strip-secrets-hero.webp",
+      "alt": "Illustrative image: checking the expiry date printed on a medicine strip beside a medicine cabinet."
+    }
+  },
   "leftover-antibiotics-sore-throat": {
     "image": {
       "src": "/blog/leftover-antibiotics-sore-throat-hero.webp",
