@@ -9,8 +9,9 @@
  * public/blog/<slug>.svg (fallback/brand card). It then generates editorial
  * photos with the OpenAI Images API (a hero plus up to two in-article images),
  * saved as public/blog/<slug>-hero.webp, <slug>-1.webp, <slug>-2.webp. The
- * GitHub Actions workflow commits + pushes the result to main, which
- * Cloudflare Pages auto-deploys.
+ * GitHub Actions workflow opens a DRAFT pull request with the result; nothing
+ * is published until a human editor reviews and merges it. Drafts are marked
+ * aiAssisted and review.status "not-reviewed" (see lib/review.ts).
  *
  * Usage:
  *   OPENAI_API_KEY=sk-... node scripts/generate-daily-content.mjs
@@ -25,7 +26,7 @@
  *   OPENAI_IMAGE_MODEL   optional; by default the best image model the key can
  *                        access is chosen (newest gpt-image-*, else dall-e-3)
  *   IMAGE_QUALITY        low | medium | high (default "medium"; gpt-image only)
- *   GUIDES_PER_RUN       new guides per run (default 4)
+ *   GUIDES_PER_RUN       new guide drafts per run (default 1)
  */
 import {readFileSync, writeFileSync, existsSync, readdirSync, mkdtempSync, rmSync} from "node:fs";
 import {tmpdir} from "node:os";
@@ -503,8 +504,8 @@ function validate(raw, allowedSources) {
 }
 
 // --- Main ----------------------------------------------------------------------
-// How many new guides to publish per run (default 4). Override with GUIDES_PER_RUN.
-const GUIDES_PER_RUN = Math.max(1, parseInt(process.env.GUIDES_PER_RUN || "4", 10) || 4);
+// How many new guide drafts to create per run (default 1). Override with GUIDES_PER_RUN.
+const GUIDES_PER_RUN = Math.max(1, parseInt(process.env.GUIDES_PER_RUN || "1", 10) || 1);
 
 // Pick up to `n` unused combos, starting from today's rotation offset and
 // preferring a different country and treatment for each pick so a single day
@@ -548,6 +549,9 @@ async function generateGuide({country, treatment, slug}) {
     faqs: v.faqs,
     sources: v.sources,
     related: RELATED,
+    // Disclosed on the page. Only a named, verified reviewer may change status to "reviewed".
+    aiAssisted: true,
+    review: {status: "not-reviewed"},
   };
 
   if (!MOCK) {

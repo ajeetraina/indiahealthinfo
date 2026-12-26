@@ -1,29 +1,30 @@
-name: Daily regional content
+name: Draft regional content
+# Milestone 1 (SEO/GEO audit 2026-12-26): the daily auto-publish cron is paused.
+# Runs are manual only and open a *draft pull request* for human editorial review.
+# Nothing generated here reaches main (and so the live site) without a person merging it.
 on:
-  schedule:
-    # 02:20 UTC every day. Adjust as needed.
-    - cron: '20 2 * * *'
   workflow_dispatch:
     inputs:
       backfill_only:
-        description: 'Only add photos to existing guides (do not publish a new guide)'
+        description: 'Only add photos to existing guides (do not draft a new guide)'
         type: boolean
         default: false
       guides_per_run:
-        description: 'How many new guides to publish in this run'
+        description: 'How many new guide drafts to create in this run'
         type: number
-        default: 4
+        default: 1
       backfill_limit:
         description: 'Max guides to add photos to in this run'
         type: number
         default: 3
 permissions:
   contents: write
+  pull-requests: write
 concurrency:
   group: daily-content
   cancel-in-progress: false
 jobs:
-  generate:
+  draft:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -32,12 +33,14 @@ jobs:
         with:
           node-version: '22'
       - run: npm install
-      - name: Generate today's regional guides
+      - name: Snapshot existing guide slugs
+        run: node -e 'console.log(require("./content/daily-guides.json").map(g=>g.slug).join("\n"))' > "$RUNNER_TEMP/before.txt"
+      - name: Draft new regional guides
         if: ${{ !inputs.backfill_only }}
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: gpt-4o
-          GUIDES_PER_RUN: ${{ inputs.guides_per_run || 4 }}
+          GUIDES_PER_RUN: ${{ inputs.guides_per_run || 1 }}
         run: node scripts/generate-daily-content.mjs
       - name: Backfill photos for guides missing them
         env:
@@ -47,16 +50,49 @@ jobs:
         run: node scripts/generate-daily-content.mjs --backfill-images
       - name: Validate (typecheck + build)
         run: npm run lint && npm run build
-      - name: Commit & push to main
+      - name: Check references of new drafts
+        run: |
+          node -e 'const b=new Set(require("fs").readFileSync(process.argv[1],"utf8").split("\n"));console.log(require("./content/daily-guides.json").map(g=>g.slug).filter(s=>!b.has(s)).join(" "))' "$RUNNER_TEMP/before.txt" > "$RUNNER_TEMP/new.txt"
+          echo "New drafts: $(cat "$RUNNER_TEMP/new.txt")"
+          if [ -s "$RUNNER_TEMP/new.txt" ] && [ -n "$(tr -d ' \n' < "$RUNNER_TEMP/new.txt")" ]; then
+            node scripts/check-references.mjs $(cat "$RUNNER_TEMP/new.txt") > "$RUNNER_TEMP/refs.md"
+          else
+            echo "_No new guide drafts in this run (photo backfill only)._" > "$RUNNER_TEMP/refs.md"
+          fi
+      - name: Open draft pull request for editorial review
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ -z "$(git status --porcelain content public/blog)" ]; then
-            echo "No new content generated; nothing to commit."
+            echo "No new content generated; nothing to review."
             exit 0
           fi
+          branch="content/draft-$(date -u +%Y-%m-%d)-${GITHUB_RUN_ID}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
           git add content public/blog
-          git commit -m "Daily content update ($(date -u +%Y-%m-%d))"
-          # Main may have moved during the (longer) multi-guide run.
-          git pull --rebase origin main
-          git push
+          git commit -m "Draft regional content ($(date -u +%Y-%m-%d))"
+          git push -u origin "$branch"
+          {
+            echo "AI-assisted content draft created by the **Draft regional content** workflow. **Do not merge without human editorial review.**"
+            echo
+            echo "New guide slugs: \`$(cat "$RUNNER_TEMP/new.txt")\`"
+            echo
+            echo "## Reviewer checklist"
+            echo "- [ ] The guide adds information that is specific to this country (visa route, official advisories, insurance, logistics), not just a different country name"
+            echo "- [ ] Every medical statement is general, accurate and supported by a cited source"
+            echo "- [ ] There are no prices, hospital names, rankings, outcome claims or personal medical advice"
+            echo "- [ ] All references below resolve and support the text they are attached to"
+            echo "- [ ] The guide does not duplicate or cannibalise an existing guide (search \`/guides/\` for the same treatment)"
+            echo "- [ ] The pages show the correct review status (\`review.status\` stays \`not-reviewed\` unless a named medical reviewer has signed off)"
+            echo
+            echo "## Reference check"
+            cat "$RUNNER_TEMP/refs.md"
+          } > "$RUNNER_TEMP/body.md"
+          gh pr create --draft --base main --head "$branch" \
+            --title "Draft regional content ($(date -u +%Y-%m-%d)) — needs editorial review" \
+            --body-file "$RUNNER_TEMP/body.md" || {
+              echo "::error::Could not open the PR. Enable Settings > Actions > General > 'Allow GitHub Actions to create and approve pull requests', or open it manually: https://github.com/${GITHUB_REPOSITORY}/compare/main...${branch}?expand=1"
+              exit 1
+            }

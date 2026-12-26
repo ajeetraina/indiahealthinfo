@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "tsc --noEmit",
-    "content:daily": "node scripts/generate-daily-content.mjs"
+    "content:daily": "node scripts/generate-daily-content.mjs",
+    "content:check-refs": "node scripts/check-references.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
