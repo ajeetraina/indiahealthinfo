@@ -7,6 +7,7 @@ export default async function Page({params}:{params:Promise<{slug:string}>}){
   const author=("author" in g)?authors[g.author as keyof typeof authors]:null;
   const lead=("lead" in g?g.lead:[]) as readonly string[];
   const references=("references" in g?g.references:[]) as readonly (readonly [string,string])[];
+  const furtherReading=("furtherReading" in g?g.furtherReading:[]) as readonly (readonly [string,string])[];
   const faqs=("faqs" in g?g.faqs:[]) as readonly (readonly [string,string])[];
   const related=(("related" in g?g.related:[]) as readonly string[]).map(s=>guides.find(x=>x.slug===s)).filter((x):x is NonNullable<typeof x>=>!!x);
   const hero=guideImage(g);
@@ -28,6 +29,7 @@ export default async function Page({params}:{params:Promise<{slug:string}>}){
         {simg && <figure style={{margin:"20px 0 8px"}}><img src={simg.src} alt={simg.alt} loading="lazy" style={{display:"block",width:"100%",height:"auto",aspectRatio:"3 / 2",objectFit:"cover",borderRadius:14}}/></figure>}
       </section>})}
       {faqs.length>0&&<section><h2>Frequently asked questions</h2>{faqs.map(([q,a])=><div key={q}><h3>{q}</h3><p>{a}</p></div>)}</section>}
+      {furtherReading.length>0&&<section><h2>Further reading</h2><ul>{furtherReading.map(([t,u])=><li key={u}><a href={u} target="_blank" rel="noopener">{t}</a></li>)}</ul></section>}
       {references.length>0&&<section><h2>References</h2><ol>{references.map(([t,u],i)=><li key={i} style={{marginBottom:8}}>{t} <a href={u} target="_blank" rel="noopener noreferrer" style={{wordBreak:"break-all"}}>{u}</a></li>)}</ol></section>}
       {g.sources.length>0&&<section><h2>Official resources</h2><ul>{g.sources.map(([name,url])=><li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{name}</a></li>)}</ul></section>}
       {author&&<section className="notice" style={{marginTop:28}}><h2 style={{marginTop:0}}>About the author</h2><p style={{marginBottom:6}}><strong>{author.name}</strong> — {author.role}</p><p>{author.bio}</p><p style={{marginBottom:0}}><a href={author.linkedin} target="_blank" rel="noopener noreferrer">{author.name} on LinkedIn →</a></p></section>}
