@@ -79,6 +79,10 @@
     "image": {
       "src": "/blog/knee-replacement-in-india-for-nigeria-patients-hero.webp",
       "alt": "Patient with a cane walking with a companion in a hospital corridor in India."
+    },
+    "aiAssisted": true,
+    "review": {
+      "status": "not-reviewed"
     }
   },
   {
@@ -165,6 +169,10 @@
     "image": {
       "src": "/blog/cardiac-care-in-india-for-uk-patients-hero.webp",
       "alt": "A patient and clinician discuss cardiac care in a consultation room."
+    },
+    "aiAssisted": true,
+    "review": {
+      "status": "not-reviewed"
     }
   },
   {
@@ -247,6 +255,10 @@
     "image": {
       "src": "/blog/orthopaedic-care-in-india-for-uk-patients-hero.webp",
       "alt": "Patient and companion consulting with a UK clinician about orthopaedic treatment in India."
+    },
+    "aiAssisted": true,
+    "review": {
+      "status": "not-reviewed"
     }
   },
   {
@@ -329,6 +341,10 @@
     "image": {
       "src": "/blog/cancer-care-in-india-for-uk-patients-hero.webp",
       "alt": "Patient and companion consulting with clinician in a UK clinic."
+    },
+    "aiAssisted": true,
+    "review": {
+      "status": "not-reviewed"
     }
   }
 ]

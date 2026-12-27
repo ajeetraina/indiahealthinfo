@@ -1,5 +1,6 @@
 import dailyGuidesData from "@/content/daily-guides.json";
 import libraryImagesData from "@/content/guide-images.json";
+import type {GuideReview} from "@/lib/review";
 
 // Guides produced by the automated daily regional-content pipeline
 // (scripts/generate-daily-content.mjs). The canonical data lives in
@@ -22,6 +23,8 @@ export interface DailyGuide {
   faqs?: readonly (readonly [string, string])[];
   sources: readonly (readonly [string, string])[];
   related?: readonly string[];
+  aiAssisted?: boolean;
+  review?: GuideReview;
 }
 
 export const dailyGuides = dailyGuidesData as unknown as readonly DailyGuide[];

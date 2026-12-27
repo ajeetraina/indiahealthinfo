@@ -1,30 +1,52 @@
-# Daily regional-content pipeline
+# Regional-content draft pipeline
 
-Publishes one new region-specific guide per day, fully automated.
+> **Changed 2026-12-26 (SEO/GEO audit, Milestone 1).** The daily auto-publish
+> cron is **paused**. The workflow now runs only on demand and opens a **draft
+> pull request** for human editorial review. Nothing reaches `main`, or the
+> live site, until a person reviews and merges it. See
+> `docs/seo-geo-audit-2026-12-26.md` for the reasons (scaled templated content
+> on a YMYL site, and no human approval).
 
 ## What it does
 
-Each day a GitHub Actions cron job:
+When run from **Actions → Draft regional content → Run workflow**:
 
-1. Picks the next unused **country × treatment** combination (deterministic
-   rotation, skips anything already published).
-   - Countries: UK, US, Canada, Bangladesh, Nepal, Nigeria
-   - Treatments: cardiac, orthopaedic, cancer, fertility, dental, eye, cosmetic,
-     neuro/spine, transplant, bariatric, hair, knee (12)
-   - → 72 combinations (~2.5 months) before the matrix is exhausted.
-2. Asks **OpenAI** to draft an educational guide in the house style
-   (neutral, non-promotional, no prices/hospital names, verify-with-officials
-   framing).
-3. Validates the JSON and filters every citation against a fixed allowlist of
-   official sources (Indian visa portal, NABH, CDC, WHO, the country's own
-   government travel page) — the model **cannot** introduce invented links.
-4. Appends the guide to `content/daily-guides.json` and renders a brand SVG to
-   `public/blog/<slug>.svg`.
-5. Runs `tsc` + `next build` to guarantee the site still compiles.
-6. Commits and pushes to `main` → Cloudflare Pages auto-deploys.
+1. Picks the next unused **country × treatment** combination(s). The default is
+   **1 per run**; `guides_per_run` changes it.
+2. Asks **OpenAI** to draft an educational guide in the house style. Every
+   citation is filtered against a fixed allowlist of official sources, so the
+   model cannot introduce invented links.
+3. Marks the draft `aiAssisted: true` and `review: {status: "not-reviewed"}`.
+   The page says the guide was drafted with AI assistance and is "Not yet
+   medically reviewed".
+4. Runs `tsc` + `next build`.
+5. Runs `scripts/check-references.mjs` on the new slugs. This checks only that
+   each link resolves, not that it supports the text.
+6. Pushes a `content/draft-<date>-<run>` branch and opens a **draft PR** whose
+   body contains a reviewer checklist and the reference report.
 
-The new guide appears at `/guides/<slug>/`, in the `/blog/` listing, and in the
-sitemap automatically (all driven by the `guides` array in `lib/content.ts`).
+A human editor must confirm that the draft adds country-specific value, checks
+the medical claims against the sources, and then merges. Merging deploys.
+
+**One-time setting needed:** *Settings → Actions → General → Workflow
+permissions → "Allow GitHub Actions to create and approve pull requests"*.
+Without it, the branch is pushed but the PR step fails, and the log prints a
+link to open the PR by hand.
+
+## Medical review status
+
+`lib/review.ts` holds the `reviewers` registry, which is empty until a real
+reviewer has been verified. A guide shows "Medically reviewed by …" only when
+`review` is `{status: "reviewed", reviewer: "<key>", date: "YYYY-MM-DD"}` and
+`<key>` exists in the registry. An unknown reviewer key fails the build. An
+optional `updated: "YYYY-MM-DD"` field sets the visible update date and
+`dateModified`.
+
+## Check references locally
+
+```bash
+npm run content:check-refs -- <slug> [<slug> ...]   # or --all; add --strict to exit 1 on failures
+```
 
 ## Files
 
@@ -34,17 +56,20 @@ sitemap automatically (all driven by the `guides` array in `lib/content.ts`).
 | `content/daily-guides.json` | Accumulating data store (one entry per day) |
 | `lib/daily-guides.ts` | Types the JSON and exports `dailyGuides` |
 | `lib/content.ts` | Spreads `dailyGuides` into the site's `guides` array |
-| `.github/workflows/daily-content.yml` | Daily cron (02:20 UTC) + manual trigger |
+| `.github/workflows/daily-content.yml` | Manual trigger → draft PR (cron paused) |
+| `scripts/check-references.mjs` | Link check for draft references |
+| `lib/review.ts` | Verified medical reviewer registry + review status |
 
 ## One-time setup
 
 1. Add the repo secret **`OPENAI_API_KEY`**
    (`Settings → Secrets and variables → Actions → New repository secret`).
-2. That's it. The workflow also runs on-demand via **Actions → Daily regional
-   content → Run workflow**.
+2. Enable *"Allow GitHub Actions to create and approve pull requests"* (see above).
+3. Run it from **Actions → Draft regional content → Run workflow**.
 
 Optional: change the model by editing `OPENAI_MODEL` in the workflow
-(default `gpt-4o`), or the schedule via the `cron` line.
+(default `gpt-4o`). Do not re-add a `schedule:` trigger unless drafts still go
+through PR review.
 
 ## Run it locally
 
