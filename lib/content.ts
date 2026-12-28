@@ -168,6 +168,56 @@ const existingGuides=[
     ]
   ],
   disclaimer: "This article is intended for general educational and informational purposes only. It does not constitute medical advice, diagnosis or a recommendation to undergo cosmetic surgery. All surgical procedures carry potential risks. Patients should consult qualified healthcare professionals and independently verify surgeon credentials and hospital facilities before making medical or travel decisions."
+},
+{
+  slug: "winter-smog-medical-travel-north-india",
+  related: ["medical-travel-checklist", "recovery-follow-up-care-home", "hospitals-in-delhi"],
+  title: "Winter smog and medical travel: planning treatment in North India when the air is poor",
+  category: "Travel & Safety",
+  summary: "A practical guide for international patients visiting North India during winter, covering India's AQI scale, pollution precautions, travel planning and questions to ask doctors before surgery and recovery.",
+  date: "2026-12-28",
+  sections: [
+    {
+      heading: "Why winter air quality matters for medical travellers",
+      body: "Winter is a popular time to visit North India, but it is also when smog in cities such as Delhi can be at its worst. If you are travelling for medical treatment, the air quality around your hotel, during car journeys and on the way to hospital appointments should be part of your travel plan. Poor air quality does not automatically mean you need to cancel treatment. However, you should check pollution levels, understand your health risks and discuss precautions with your treating doctors before travelling. This information is for general education and is not personal medical advice."
+    },
+    {
+      heading: "Who needs to take extra care",
+      body: "India's Ministry of Health identifies certain groups as more vulnerable to air pollution, including children under five, older people, pregnant women, people with asthma or other lung conditions, and people with heart or other cardiovascular diseases. If you belong to one of these groups, or are recovering from an operation or a course of treatment, inform your treating medical team before finalising your travel dates. Your doctor can help assess whether winter travel is suitable and what additional precautions may be needed."
+    },
+    {
+      heading: "How to read India's Air Quality Index (AQI)",
+      body: "India's Air Quality Index (AQI) converts pollution measurements into a numerical reading and a corresponding health category. The health advice differs depending on the AQI level and whether a person belongs to a higher-risk group. International applications may use different AQI scales, so always compare readings using the same scale."
+    },
+    {
+      heading: "Understanding AQI categories and health precautions",
+      body: "AQI 0–50 (Good): No special precautions are required for the general public or higher-risk people. AQI 51–100 (Satisfactory): The general public does not need special precautions, while higher-risk people should reduce prolonged or strenuous outdoor exertion. AQI 101–200 (Moderate): The general public should reduce prolonged or strenuous outdoor exertion, while higher-risk people should avoid it. AQI 201–300 (Poor): The general public should avoid outdoor exertion, and higher-risk people should avoid outdoor physical activity. AQI 301–400 (Very Poor): The general public should avoid outdoor activity, especially in the mornings and late evenings. Higher-risk people should stay indoors and keep activity low. AQI 401–500 (Severe): The general public should avoid outdoor physical activity, while higher-risk people should stay indoors and keep activity low."
+    },
+    {
+      heading: "What to do before booking your medical trip",
+      body: "Before confirming your travel arrangements, ask your doctor at home whether any existing heart or lung condition could make winter travel riskier. Speak to the Indian hospital about whether poor air quality could affect your anaesthesia, procedure date or recovery. If your treatment is not urgent, ask whether travelling in another season or choosing another city would be more suitable. Carry enough prescribed medicines and inhalers, along with a written list of your medications. Flexible flight and hotel bookings can also help if your treatment dates need to change."
+    },
+    {
+      heading: "How to protect yourself during your stay in India",
+      body: "Check the daily AQI through the Central Pollution Control Board (CPCB) website. On Poor to Severe pollution days, avoid morning and evening outdoor walks. Keep outside doors and windows closed during the morning and late evening. If fresh air is needed, the health advisory suggests the period between 12 noon and 4 pm. If you use a mask, choose a well-fitting N95 or N99. Cloth masks, scarves and paper masks are not effective against this pollution. However, consult your doctor before wearing a mask if you have breathing difficulties or a facial wound. If you use an air purifier, follow the manufacturer's instructions and avoid models that produce ozone. When travelling by car, set the air conditioning to recirculation mode. Also avoid tobacco smoke, incense and mosquito coils in closed rooms."
+    },
+    {
+      heading: "Questions to ask your doctor about recovery",
+      body: "Before your procedure or discharge, discuss how poor air quality could affect your recovery. Ask your doctor how much walking you should do and whether indoor walking is preferable on polluted days. Check whether you can safely wear a mask after your particular procedure. Ask which breathing-related symptoms require you to contact the medical team on the same day. Also clarify whether your discharge date or return flight should change if AQI levels become Severe or if you develop a cough."
+    },
+    {
+      heading: "When to seek medical help",
+      body: "Contact a doctor if you develop a cough, breathlessness, giddiness, chest discomfort or red and watering eyes. Chest pain, severe difficulty breathing, fainting or bluish lips are medical emergencies. In India, call 112 or visit the nearest emergency department immediately."
+    },
+    {
+      heading: "Frequently asked questions about winter pollution and medical travel",
+      body: "Should I cancel treatment in Delhi because of winter pollution? Not automatically. The decision depends on your health, the urgency and type of treatment, and the actual air quality conditions. Discuss your situation with your doctor at home and the treating team in India. Does an air purifier or mask completely remove the risk? No. Masks and air purifiers may help reduce exposure, but they do not eliminate the risk. Follow the manufacturer's instructions and your doctor's advice. Where can I check air quality in India? The Central Pollution Control Board publishes the official National Air Quality Index for monitored cities in India."
+    }
+  ],
+  sources: [
+    ["Ministry of Health and Family Welfare / NCDC – Advisory on Air Pollution and Health", "https://ncdc.mohfw.gov.in/wp-content/uploads/2024/05/1-ADVISORY-ON-AIR-POLLUTION-AND-HEALTH.pdf"],
+    ["Central Pollution Control Board – National Air Quality Index", "https://cpcb.nic.in/National-Air-Quality-Index/"]
+  ]
 }
 
 ] as const;
